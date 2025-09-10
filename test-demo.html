@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion des Déchets - Démo</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+</head>
+<body class="bg-gray-50">
+    <!-- Navigation -->
+    <nav class="bg-green-600 text-white p-4">
+        <div class="container mx-auto flex justify-between items-center">
+            <h1 class="text-2xl font-bold">🗑️ Gestion des Déchets</h1>
+            <div class="space-x-4">
+                <button class="bg-white text-green-600 px-4 py-2 rounded hover:bg-gray-100">Connexion</button>
+                <button class="bg-green-700 px-4 py-2 rounded hover:bg-green-800">Inscription</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="bg-gradient-to-r from-green-500 to-blue-600 text-white py-20">
+        <div class="container mx-auto text-center">
+            <h2 class="text-5xl font-bold mb-4">Signalement de Déchets</h2>
+            <p class="text-xl mb-8">Participez à la propreté de votre ville</p>
+            <button class="bg-white text-green-600 px-8 py-3 rounded-lg text-lg font-semibold hover:bg-gray-100">
+                Signaler un déchet
+            </button>
+        </div>
+    </section>
+
+    <!-- Fonctionnalités -->
+    <section class="py-16">
+        <div class="container mx-auto px-4">
+            <h3 class="text-3xl font-bold text-center mb-12">Fonctionnalités</h3>
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="bg-white p-6 rounded-lg shadow-lg text-center">
+                    <div class="text-4xl mb-4">📱</div>
+                    <h4 class="text-xl font-semibold mb-2">Signalement Mobile</h4>
+                    <p>Signalez des déchets avec photos et géolocalisation</p>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-lg text-center">
+                    <div class="text-4xl mb-4">🗺️</div>
+                    <h4 class="text-xl font-semibold mb-2">Carte Interactive</h4>
+                    <p>Visualisez les signalements sur une carte</p>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-lg text-center">
+                    <div class="text-4xl mb-4">📊</div>
+                    <h4 class="text-xl font-semibold mb-2">Suivi en Temps Réel</h4>
+                    <p>Suivez l'évolution de vos signalements</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Carte de démonstration -->
+    <section class="py-16 bg-gray-100">
+        <div class="container mx-auto px-4">
+            <h3 class="text-3xl font-bold text-center mb-8">Carte des Signalements</h3>
+            <div id="map" style="height: 400px; border-radius: 8px;" class="shadow-lg"></div>
+        </div>
+    </section>
+
+    <!-- Signalements récents -->
+    <section class="py-16">
+        <div class="container mx-auto px-4">
+            <h3 class="text-3xl font-bold text-center mb-8">Signalements Récents</h3>
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div class="bg-white p-6 rounded-lg shadow-lg">
+                    <div class="flex items-center mb-4">
+                        <div class="w-3 h-3 bg-red-500 rounded-full mr-3"></div>
+                        <span class="text-sm text-gray-600">En attente</span>
+                    </div>
+                    <h4 class="font-semibold mb-2">Déchets abandonnés</h4>
+                    <p class="text-gray-600 text-sm mb-2">Rue de la Paix, Conakry</p>
+                    <p class="text-xs text-gray-500">Il y a 2 heures</p>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-lg">
+                    <div class="flex items-center mb-4">
+                        <div class="w-3 h-3 bg-yellow-500 rounded-full mr-3"></div>
+                        <span class="text-sm text-gray-600">En cours</span>
+                    </div>
+                    <h4 class="font-semibold mb-2">Conteneur plein</h4>
+                    <p class="text-gray-600 text-sm mb-2">Avenue de la République</p>
+                    <p class="text-xs text-gray-500">Il y a 1 jour</p>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-lg">
+                    <div class="flex items-center mb-4">
+                        <div class="w-3 h-3 bg-green-500 rounded-full mr-3"></div>
+                        <span class="text-sm text-gray-600">Résolu</span>
+                    </div>
+                    <h4 class="font-semibold mb-2">Ordures non ramassées</h4>
+                    <p class="text-gray-600 text-sm mb-2">Boulevard du Commerce</p>
+                    <p class="text-xs text-gray-500">Il y a 3 jours</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white py-8">
+        <div class="container mx-auto px-4 text-center">
+            <p>&copy; 2024 Gestion des Déchets - Projet de Soutenance</p>
+            <p class="text-sm text-gray-400 mt-2">Interface de démonstration fonctionnelle</p>
+        </div>
+    </footer>
+
+    <script>
+        // Initialiser la carte
+        const map = L.map('map').setView([9.6412, -13.5784], 13);
+        
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '© OpenStreetMap contributors'
+        }).addTo(map);
+
+        // Ajouter des marqueurs de démonstration
+        const markers = [
+            { lat: 9.6412, lng: -13.5784, title: 'Déchets abandonnés', status: 'pending' },
+            { lat: 9.6415, lng: -13.5787, title: 'Conteneur plein', status: 'in_progress' },
+            { lat: 9.6409, lng: -13.5781, title: 'Ordures non ramassées', status: 'resolved' }
+        ];
+
+        markers.forEach(marker => {
+            const color = marker.status === 'pending' ? 'red' : 
+                         marker.status === 'in_progress' ? 'orange' : 'green';
+            
+            L.circleMarker([marker.lat, marker.lng], {
+                color: color,
+                fillColor: color,
+                fillOpacity: 0.7,
+                radius: 8
+            }).addTo(map).bindPopup(marker.title);
+        });
+
+        // Animation des boutons
+        document.querySelectorAll('button').forEach(button => {
+            button.addEventListener('click', function() {
+                this.style.transform = 'scale(0.95)';
+                setTimeout(() => {
+                    this.style.transform = 'scale(1)';
+                }, 150);
+            });
+        });
+
+        console.log('🗑️ Interface de démonstration chargée !');
+        console.log('📍 Carte initialisée avec des signalements de test');
+        console.log('🎨 Design responsive avec Tailwind CSS');
+    </script>
+</body>
+</html>
+
+
+
+
+
+

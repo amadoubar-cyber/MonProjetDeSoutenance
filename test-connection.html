@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test de Connexion</title>
+</head>
+<body>
+    <h1>Test de Connexion API</h1>
+    <div id="results"></div>
+    
+    <script>
+        async function testConnection() {
+            const results = document.getElementById('results');
+            
+            try {
+                // Test 1: Connexion au serveur backend
+                console.log('🔄 Test de connexion au serveur backend...');
+                const response = await fetch('http://localhost:5000/api/test');
+                const data = await response.json();
+                
+                results.innerHTML += `
+                    <div style="color: green; margin: 10px 0;">
+                        ✅ Backend (port 5000): ${data.message}
+                    </div>
+                `;
+                
+                // Test 2: Test de l'API des plannings
+                console.log('🔄 Test de l\'API des plannings...');
+                const scheduleResponse = await fetch('http://localhost:5000/api/collection-schedule');
+                const scheduleData = await scheduleResponse.json();
+                
+                results.innerHTML += `
+                    <div style="color: green; margin: 10px 0;">
+                        ✅ API Plannings: ${scheduleData.schedules ? scheduleData.schedules.length : 0} plannings trouvés
+                    </div>
+                `;
+                
+                // Test 3: Test de l'API des articles
+                console.log('🔄 Test de l\'API des articles...');
+                const articlesResponse = await fetch('http://localhost:5000/api/articles');
+                const articlesData = await articlesResponse.json();
+                
+                results.innerHTML += `
+                    <div style="color: green; margin: 10px 0;">
+                        ✅ API Articles: ${articlesData.articles ? articlesData.articles.length : 0} articles trouvés
+                    </div>
+                `;
+                
+                results.innerHTML += `
+                    <div style="color: blue; margin: 20px 0; padding: 10px; background: #e3f2fd; border-radius: 5px;">
+                        🎉 Toutes les connexions fonctionnent correctement !
+                    </div>
+                `;
+                
+            } catch (error) {
+                console.error('❌ Erreur de connexion:', error);
+                results.innerHTML += `
+                    <div style="color: red; margin: 10px 0;">
+                        ❌ Erreur: ${error.message}
+                    </div>
+                `;
+            }
+        }
+        
+        // Lancer le test au chargement de la page
+        window.onload = testConnection;
+    </script>
+</body>
+</html>
+
+
+
+
+
+
+

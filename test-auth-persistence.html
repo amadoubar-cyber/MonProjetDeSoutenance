@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Persistance Auth</title>
+</head>
+<body>
+    <h1>Test de Persistance d'Authentification</h1>
+    <div id="status">Chargement...</div>
+    <button onclick="testAuth()">Tester l'Auth</button>
+    <button onclick="testRefresh()">Tester Actualisation</button>
+    
+    <script>
+        function testAuth() {
+            const token = localStorage.getItem('token');
+            const status = document.getElementById('status');
+            
+            if (token) {
+                status.innerHTML = `✅ Token trouvé: ${token.substring(0, 20)}...`;
+                status.style.color = 'green';
+            } else {
+                status.innerHTML = '❌ Aucun token trouvé';
+                status.style.color = 'red';
+            }
+        }
+        
+        function testRefresh() {
+            window.location.reload();
+        }
+        
+        // Test automatique au chargement
+        window.onload = testAuth;
+    </script>
+</body>
+</html>

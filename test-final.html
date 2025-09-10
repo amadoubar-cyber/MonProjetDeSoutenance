@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Final - Application Gestion Déchets</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .success { color: green; }
+        .error { color: red; }
+        .info { color: blue; }
+        .test-section { margin: 20px 0; padding: 15px; border: 1px solid #ddd; border-radius: 5px; }
+    </style>
+</head>
+<body>
+    <h1>🧪 Test Final - Application Gestion Déchets</h1>
+    
+    <div class="test-section">
+        <h2>📊 État des Serveurs</h2>
+        <div id="server-status"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>🔗 Test des APIs</h2>
+        <div id="api-tests"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>🌐 Accès à l'Application</h2>
+        <div id="app-access"></div>
+    </div>
+    
+    <script>
+        async function runTests() {
+            const serverStatus = document.getElementById('server-status');
+            const apiTests = document.getElementById('api-tests');
+            const appAccess = document.getElementById('app-access');
+            
+            // Test 1: Vérifier les serveurs
+            serverStatus.innerHTML = '<p class="info">🔄 Vérification des serveurs...</p>';
+            
+            try {
+                // Test serveur backend
+                const backendResponse = await fetch('http://localhost:5000/api/test');
+                const backendData = await backendResponse.json();
+                
+                // Test serveur frontend
+                const frontendResponse = await fetch('http://localhost:3000');
+                
+                serverStatus.innerHTML = `
+                    <p class="success">✅ Backend (port 5000): ${backendData.message}</p>
+                    <p class="success">✅ Frontend (port 3000): Accessible</p>
+                `;
+            } catch (error) {
+                serverStatus.innerHTML = `<p class="error">❌ Erreur serveurs: ${error.message}</p>`;
+                return;
+            }
+            
+            // Test 2: Tester les APIs principales
+            apiTests.innerHTML = '<p class="info">🔄 Test des APIs...</p>';
+            
+            const apiTestsResults = [];
+            
+            try {
+                // Test API plannings
+                const schedulesResponse = await fetch('http://localhost:5000/api/collection-schedule');
+                const schedulesData = await schedulesResponse.json();
+                apiTestsResults.push(`✅ API Plannings: ${schedulesData.schedules ? schedulesData.schedules.length : 0} plannings`);
+            } catch (error) {
+                apiTestsResults.push(`❌ API Plannings: ${error.message}`);
+            }
+            
+            try {
+                // Test API articles
+                const articlesResponse = await fetch('http://localhost:5000/api/articles');
+                const articlesData = await articlesResponse.json();
+                apiTestsResults.push(`✅ API Articles: ${articlesData.articles ? articlesData.articles.length : 0} articles`);
+            } catch (error) {
+                apiTestsResults.push(`❌ API Articles: ${error.message}`);
+            }
+            
+            try {
+                // Test API signalements
+                const reportsResponse = await fetch('http://localhost:5000/api/reports');
+                const reportsData = await reportsResponse.json();
+                apiTestsResults.push(`✅ API Signalements: ${reportsData.reports ? reportsData.reports.length : 0} signalements`);
+            } catch (error) {
+                apiTestsResults.push(`❌ API Signalements: ${error.message}`);
+            }
+            
+            apiTests.innerHTML = apiTestsResults.map(result => `<p class="${result.startsWith('✅') ? 'success' : 'error'}">${result}</p>`).join('');
+            
+            // Test 3: Accès à l'application
+            appAccess.innerHTML = `
+                <p class="success">🎉 Application prête à être utilisée !</p>
+                <p class="info">📱 <strong>Accès à l'application :</strong></p>
+                <ul>
+                    <li><a href="http://localhost:3000" target="_blank">🏠 Page d'accueil</a></li>
+                    <li><a href="http://localhost:3000/login" target="_blank">🔐 Connexion</a></li>
+                    <li><a href="http://localhost:3000/register" target="_blank">📝 Inscription</a></li>
+                    <li><a href="http://localhost:3000/reports" target="_blank">📋 Signalements</a></li>
+                    <li><a href="http://localhost:3000/calendar" target="_blank">📅 Planning</a></li>
+                    <li><a href="http://localhost:3000/articles" target="_blank">📰 Articles</a></li>
+                    <li><a href="http://localhost:3000/map" target="_blank">🗺️ Carte</a></li>
+                </ul>
+                <p class="info">👤 <strong>Comptes de test :</strong></p>
+                <ul>
+                    <li><strong>Admin:</strong> admin@example.com / admin123</li>
+                    <li><strong>Utilisateur:</strong> test@example.com / password123</li>
+                </ul>
+            `;
+        }
+        
+        // Lancer les tests au chargement
+        window.onload = runTests;
+    </script>
+</body>
+</html>
+
+
+
+
+
+
+
