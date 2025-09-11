@@ -75,6 +75,25 @@ export const reportWaste = (data) => api.post('/reports', data, {
 export const updateReport = (id, data) => api.put(`/reports/${id}`, data);
 export const deleteReport = (id) => api.delete(`/reports/${id}`);
 
+// API des commentaires
+export const commentsAPI = {
+  get: (reportId) => api.get(`/reports/${reportId}/comments`),
+  add: (reportId, content) => api.post(`/reports/${reportId}/comments`, { content }),
+};
+
+// API des réactions
+export const reactionsAPI = {
+  get: (reportId) => api.get(`/reports/${reportId}/reactions`),
+  add: (reportId, type) => api.post(`/reports/${reportId}/reactions`, { type }),
+  remove: (reportId) => api.delete(`/reports/${reportId}/reactions`),
+};
+
+// API des doublons
+export const duplicatesAPI = {
+  markAsDuplicate: (reportId, originalReportId) => 
+    api.post(`/reports/${reportId}/mark-duplicate`, { originalReportId }),
+};
+
 // API des zones de collecte
 export const zonesAPI = {
   getAll: (params) => api.get('/collection-zones', { params }),

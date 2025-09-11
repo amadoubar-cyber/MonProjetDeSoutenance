@@ -93,11 +93,7 @@ const AdminDashboard = () => {
 
   const handleMarkAsCollected = async (reportId) => {
     try {
-      const collectionNotes = prompt('Notes de collecte (optionnel):') || 'Déchet ramassé';
-      await api.post(`/reports/${reportId}/collect`, {
-        collectionNotes,
-        collectionDate: new Date().toISOString()
-      });
+      await api.post(`/reports/${reportId}/collect`);
       showSuccess('Déchet marqué comme ramassé');
       loadDashboardData();
     } catch (error) {
@@ -106,15 +102,41 @@ const AdminDashboard = () => {
     }
   };
 
-  const handleUpdateStatus = async (reportId, newStatus) => {
+  const [statusModal, setStatusModal] = useState({
+    isOpen: false,
+    reportId: null,
+    newStatus: null,
+    notes: ''
+  });
+
+  // eslint-disable-next-line no-unused-vars
+  const openStatusModal = (reportId, newStatus) => {
+    setStatusModal({
+      isOpen: true,
+      reportId,
+      newStatus,
+      notes: ''
+    });
+  };
+
+  const closeStatusModal = () => {
+    setStatusModal({
+      isOpen: false,
+      reportId: null,
+      newStatus: null,
+      notes: ''
+    });
+  };
+
+  const handleUpdateStatus = async () => {
     try {
-      const adminNotes = prompt('Notes admin (optionnel):') || '';
-      await api.put(`/reports/${reportId}/status`, {
-        status: newStatus,
-        adminNotes
+      await api.put(`/admin/reports/${statusModal.reportId}/status`, {
+        status: statusModal.newStatus,
+        adminNotes: statusModal.notes
       });
       showSuccess('Statut mis à jour avec succès');
       loadDashboardData();
+      closeStatusModal();
     } catch (error) {
       console.error('Erreur lors de la mise à jour:', error);
       showError('Erreur lors de la mise à jour du statut');
@@ -189,7 +211,7 @@ const AdminDashboard = () => {
     <div className="min-h-screen bg-gray-50">
       {/* En-tête */}
       <div className="bg-white shadow-sm border-b">
-        <div className="max-w-7xl mx-auto px-2 sm:px-4 lg:px-8">
+        <div className="max-w-full mx-auto px-4 sm:px-6 lg:px-8">
           <div className="py-4 sm:py-6">
             <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4">
               <div>
@@ -211,85 +233,85 @@ const AdminDashboard = () => {
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-2 sm:px-4 lg:px-8 py-4 sm:py-6">
+      <div className="max-w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
         {/* Statistiques principales */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6 mb-6 sm:mb-8">
-          <div className="bg-white rounded-lg shadow p-4 sm:p-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-8 mb-8 sm:mb-12">
+          <div className="bg-white rounded-lg shadow p-6 sm:p-8">
             <div className="flex items-center">
-              <div className="p-2 sm:p-3 bg-blue-100 rounded-lg">
-                <Calendar className="h-6 w-6 sm:h-8 sm:w-8 text-custom-blue" />
+              <div className="p-3 sm:p-4 bg-blue-100 rounded-lg">
+                <Calendar className="h-8 w-8 sm:h-10 sm:w-10 text-custom-blue" />
               </div>
-              <div className="ml-3 sm:ml-4">
-                <p className="text-sm sm:text-base font-medium text-gray-600">Aujourd'hui</p>
-                <p className="text-2xl sm:text-3xl font-bold text-gray-900">{stats?.today?.total || 0}</p>
-                <p className="text-sm sm:text-base text-gray-500">collectes prévues</p>
+              <div className="ml-4 sm:ml-6">
+                <p className="text-base sm:text-lg font-medium text-gray-600">Aujourd'hui</p>
+                <p className="text-3xl sm:text-4xl font-bold text-gray-900">{stats?.totalSchedules || 0}</p>
+                <p className="text-base sm:text-lg text-gray-500">collectes prévues</p>
               </div>
             </div>
           </div>
 
-          <div className="bg-white rounded-lg shadow p-4 sm:p-6">
+          <div className="bg-white rounded-lg shadow p-6 sm:p-8">
             <div className="flex items-center">
-              <div className="p-2 sm:p-3 bg-green-100 rounded-lg">
-                <CheckCircle className="h-6 w-6 sm:h-8 sm:w-8 text-green-600" />
+              <div className="p-3 sm:p-4 bg-green-100 rounded-lg">
+                <CheckCircle className="h-8 w-8 sm:h-10 sm:w-10 text-green-600" />
               </div>
-              <div className="ml-3 sm:ml-4">
-                <p className="text-sm sm:text-base font-medium text-gray-600">Terminées</p>
-                <p className="text-2xl sm:text-3xl font-bold text-gray-900">{stats?.today?.completed || 0}</p>
-                <p className="text-sm sm:text-base text-gray-500">collectes terminées</p>
+              <div className="ml-4 sm:ml-6">
+                <p className="text-base sm:text-lg font-medium text-gray-600">Terminées</p>
+                <p className="text-3xl sm:text-4xl font-bold text-gray-900">{stats?.completedSchedules || 0}</p>
+                <p className="text-base sm:text-lg text-gray-500">collectes terminées</p>
               </div>
             </div>
           </div>
 
-          <div className="bg-white rounded-lg shadow p-4 sm:p-6">
+          <div className="bg-white rounded-lg shadow p-6 sm:p-8">
             <div className="flex items-center">
-              <div className="p-2 sm:p-3 bg-yellow-100 rounded-lg">
-                <Clock className="h-6 w-6 sm:h-8 sm:w-8 text-yellow-600" />
+              <div className="p-3 sm:p-4 bg-yellow-100 rounded-lg">
+                <Clock className="h-8 w-8 sm:h-10 sm:w-10 text-yellow-600" />
               </div>
-              <div className="ml-3 sm:ml-4">
-                <p className="text-sm sm:text-base font-medium text-gray-600">En cours</p>
-                <p className="text-2xl sm:text-3xl font-bold text-gray-900">{stats?.today?.inProgress || 0}</p>
-                <p className="text-sm sm:text-base text-gray-500">collectes en cours</p>
+              <div className="ml-4 sm:ml-6">
+                <p className="text-base sm:text-lg font-medium text-gray-600">En cours</p>
+                <p className="text-3xl sm:text-4xl font-bold text-gray-900">{stats?.totalSchedules - stats?.completedSchedules || 0}</p>
+                <p className="text-base sm:text-lg text-gray-500">collectes en cours</p>
               </div>
             </div>
           </div>
 
-          <div className="bg-white rounded-lg shadow p-4 sm:p-6">
+          <div className="bg-white rounded-lg shadow p-6 sm:p-8">
             <div className="flex items-center">
-              <div className="p-2 sm:p-3 bg-red-100 rounded-lg">
-                <AlertTriangle className="h-6 w-6 sm:h-8 sm:w-8 text-red-600" />
+              <div className="p-3 sm:p-4 bg-red-100 rounded-lg">
+                <AlertTriangle className="h-8 w-8 sm:h-10 sm:w-10 text-red-600" />
               </div>
-              <div className="ml-3 sm:ml-4">
-                <p className="text-sm sm:text-base font-medium text-gray-600">Signalements</p>
-                <p className="text-2xl sm:text-3xl font-bold text-gray-900">{stats?.activeReports || 0}</p>
-                <p className="text-sm sm:text-base text-gray-500">problèmes actifs</p>
+              <div className="ml-4 sm:ml-6">
+                <p className="text-base sm:text-lg font-medium text-gray-600">Signalements</p>
+                <p className="text-3xl sm:text-4xl font-bold text-gray-900">{stats?.activeReports || 0}</p>
+                <p className="text-base sm:text-lg text-gray-500">problèmes actifs</p>
               </div>
             </div>
           </div>
         </div>
 
         {/* Section déchets ramassés */}
-        <div className="bg-white rounded-lg shadow mb-6 sm:mb-8">
-          <div className="px-4 sm:px-6 py-3 sm:py-4 border-b border-gray-200">
-            <h2 className="text-lg font-semibold text-gray-900">Déchets Ramassés</h2>
-            <p className="text-sm text-gray-600">Historique des déchets collectés par l'équipe</p>
+        <div className="bg-white rounded-lg shadow mb-8 sm:mb-12">
+          <div className="px-6 sm:px-8 py-4 sm:py-6 border-b border-gray-200">
+            <h2 className="text-xl sm:text-2xl font-semibold text-gray-900">Déchets Ramassés</h2>
+            <p className="text-base sm:text-lg text-gray-600">Historique des déchets collectés par l'équipe</p>
           </div>
           <div className="overflow-x-auto">
             <table className="min-w-full divide-y divide-gray-200">
               <thead className="bg-gray-50">
                 <tr>
-                  <th className="px-6 py-3 text-left text-sm font-medium text-gray-500 uppercase tracking-wider">
+                  <th className="px-8 py-4 text-left text-base font-medium text-gray-500 uppercase tracking-wider">
                     Utilisateur
                   </th>
-                  <th className="px-6 py-3 text-left text-sm font-medium text-gray-500 uppercase tracking-wider">
+                  <th className="px-8 py-4 text-left text-base font-medium text-gray-500 uppercase tracking-wider">
                     Description
                   </th>
-                  <th className="px-6 py-3 text-left text-sm font-medium text-gray-500 uppercase tracking-wider">
+                  <th className="px-8 py-4 text-left text-base font-medium text-gray-500 uppercase tracking-wider">
                     Localisation
                   </th>
-                  <th className="px-6 py-3 text-left text-sm font-medium text-gray-500 uppercase tracking-wider">
+                  <th className="px-8 py-4 text-left text-base font-medium text-gray-500 uppercase tracking-wider">
                     Date de collecte
                   </th>
-                  <th className="px-6 py-3 text-left text-sm font-medium text-gray-500 uppercase tracking-wider">
+                  <th className="px-8 py-4 text-left text-base font-medium text-gray-500 uppercase tracking-wider">
                     Notes
                   </th>
                 </tr>
@@ -297,30 +319,30 @@ const AdminDashboard = () => {
               <tbody className="bg-white divide-y divide-gray-200">
                 {reports.filter(report => report.status === 'collected' || report.status === 'resolved').slice(0, 5).map((report) => (
                   <tr key={report._id} className="hover:bg-gray-50">
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <div className="text-base font-medium text-gray-900">
+                    <td className="px-8 py-6 whitespace-nowrap">
+                      <div className="text-lg font-medium text-gray-900">
                         {report.reporter?.firstName} {report.reporter?.lastName}
                       </div>
                       <div className="text-base text-gray-500">{report.reporter?.email}</div>
                     </td>
-                    <td className="px-6 py-4">
-                      <div className="text-base text-gray-900 max-w-xs truncate">
+                    <td className="px-8 py-6">
+                      <div className="text-lg text-gray-900 max-w-xs truncate">
                         {report.description || report.title}
                       </div>
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <div className="text-base text-gray-900">
+                    <td className="px-8 py-6 whitespace-nowrap">
+                      <div className="text-lg text-gray-900">
                         {report.location?.address || 'Non spécifié'}
                       </div>
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-base text-gray-500">
+                    <td className="px-8 py-6 whitespace-nowrap text-lg text-gray-500">
                       {report.collectionDate 
                         ? new Date(report.collectionDate).toLocaleDateString('fr-FR')
                         : new Date(report.updatedAt).toLocaleDateString('fr-FR')
                       }
                     </td>
-                    <td className="px-6 py-4">
-                      <div className="text-base text-gray-900 max-w-xs truncate">
+                    <td className="px-8 py-6">
+                      <div className="text-lg text-gray-900 max-w-xs truncate">
                         {report.collectionNotes || report.adminNotes || 'Aucune note'}
                       </div>
                     </td>
@@ -337,59 +359,59 @@ const AdminDashboard = () => {
         </div>
 
         {/* Statistiques des déchets */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-          <div className="bg-white rounded-lg shadow p-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-12">
+          <div className="bg-white rounded-lg shadow p-8">
             <div className="flex items-center">
-              <div className="p-2 bg-green-100 rounded-lg">
-                <CheckCircle className="h-6 w-6 text-green-600" />
+              <div className="p-3 bg-green-100 rounded-lg">
+                <CheckCircle className="h-8 w-8 text-green-600" />
               </div>
-              <div className="ml-4">
-                <p className="text-sm font-medium text-gray-600">Résolus</p>
-                <p className="text-2xl font-bold text-gray-900">{stats?.totalReports - stats?.activeReports || 0}</p>
-                <p className="text-sm text-gray-500">déchets traités</p>
+              <div className="ml-6">
+                <p className="text-base font-medium text-gray-600">Résolus</p>
+                <p className="text-3xl font-bold text-gray-900">{stats?.totalReports - stats?.activeReports || 0}</p>
+                <p className="text-base text-gray-500">déchets traités</p>
               </div>
             </div>
           </div>
 
-          <div className="bg-white rounded-lg shadow p-6">
+          <div className="bg-white rounded-lg shadow p-8">
             <div className="flex items-center">
-              <div className="p-2 bg-yellow-100 rounded-lg">
-                <Clock className="h-6 w-6 text-yellow-600" />
+              <div className="p-3 bg-yellow-100 rounded-lg">
+                <Clock className="h-8 w-8 text-yellow-600" />
               </div>
-              <div className="ml-4">
-                <p className="text-sm font-medium text-gray-600">En attente</p>
-                <p className="text-2xl font-bold text-gray-900">{stats?.pendingReports || 0}</p>
-                <p className="text-sm text-gray-500">en cours de traitement</p>
+              <div className="ml-6">
+                <p className="text-base font-medium text-gray-600">En attente</p>
+                <p className="text-3xl font-bold text-gray-900">{stats?.pendingReports || 0}</p>
+                <p className="text-base text-gray-500">en cours de traitement</p>
               </div>
             </div>
           </div>
 
-          <div className="bg-white rounded-lg shadow p-6">
+          <div className="bg-white rounded-lg shadow p-8">
             <div className="flex items-center">
-              <div className="p-2 bg-blue-100 rounded-lg">
-                <AlertCircle className="h-6 w-6 text-blue-600" />
+              <div className="p-3 bg-blue-100 rounded-lg">
+                <AlertCircle className="h-8 w-8 text-blue-600" />
               </div>
-              <div className="ml-4">
-                <p className="text-sm font-medium text-gray-600">En cours</p>
-                <p className="text-2xl font-bold text-gray-900">{stats?.activeReports - stats?.pendingReports || 0}</p>
-                <p className="text-sm text-gray-500">en traitement</p>
+              <div className="ml-6">
+                <p className="text-base font-medium text-gray-600">En cours</p>
+                <p className="text-3xl font-bold text-gray-900">{stats?.activeReports - stats?.pendingReports || 0}</p>
+                <p className="text-base text-gray-500">en traitement</p>
               </div>
             </div>
           </div>
 
-          <div className="bg-white rounded-lg shadow p-6">
+          <div className="bg-white rounded-lg shadow p-8">
             <div className="flex items-center">
-              <div className="p-2 bg-purple-100 rounded-lg">
-                <TrendingUp className="h-6 w-6 text-purple-600" />
+              <div className="p-3 bg-purple-100 rounded-lg">
+                <TrendingUp className="h-8 w-8 text-purple-600" />
               </div>
-              <div className="ml-4">
-                <p className="text-sm font-medium text-gray-600">Taux de résolution</p>
-                <p className="text-2xl font-bold text-gray-900">
+              <div className="ml-6">
+                <p className="text-base font-medium text-gray-600">Taux de résolution</p>
+                <p className="text-3xl font-bold text-gray-900">
                   {stats?.totalReports > 0 
                     ? Math.round(((stats.totalReports - stats.activeReports) / stats.totalReports) * 100) 
                     : 0}%
                 </p>
-                <p className="text-sm text-gray-500">efficacité</p>
+                <p className="text-base text-gray-500">efficacité</p>
               </div>
             </div>
           </div>
@@ -403,19 +425,19 @@ const AdminDashboard = () => {
             <div className="space-y-4">
               <div className="flex justify-between items-center">
                 <span className="text-sm text-gray-600">Total collectes</span>
-                <span className="text-lg font-semibold">{stats?.overall?.total || 0}</span>
+                <span className="text-lg font-semibold">{stats?.totalSchedules || 0}</span>
               </div>
               <div className="flex justify-between items-center">
                 <span className="text-sm text-gray-600">Terminées</span>
-                <span className="text-lg font-semibold text-green-600">{stats?.overall?.completed || 0}</span>
+                <span className="text-lg font-semibold text-green-600">{stats?.completedSchedules || 0}</span>
               </div>
               <div className="flex justify-between items-center">
                 <span className="text-sm text-gray-600">En attente</span>
-                <span className="text-lg font-semibold text-blue-600">{stats?.overall?.pending || 0}</span>
+                <span className="text-lg font-semibold text-blue-600">{stats?.pendingReports || 0}</span>
               </div>
               <div className="flex justify-between items-center">
                 <span className="text-sm text-gray-600">En cours</span>
-                <span className="text-lg font-semibold text-yellow-600">{stats?.overall?.inProgress || 0}</span>
+                <span className="text-lg font-semibold text-yellow-600">{stats?.totalSchedules - stats?.completedSchedules || 0}</span>
               </div>
             </div>
           </div>
@@ -427,8 +449,8 @@ const AdminDashboard = () => {
               <div className="flex justify-between items-center">
                 <span className="text-sm text-gray-600">Taux de réussite</span>
                 <span className="text-lg font-semibold">
-                  {stats?.today?.total > 0 
-                    ? Math.round((stats.today.completed / stats.today.total) * 100) 
+                  {stats?.totalSchedules > 0 
+                    ? Math.round((stats.completedSchedules / stats.totalSchedules) * 100) 
                     : 0}%
                 </span>
               </div>
@@ -436,15 +458,15 @@ const AdminDashboard = () => {
                 <div 
                   className="bg-green-600 h-2 rounded-full" 
                   style={{ 
-                    width: `${stats?.today?.total > 0 
-                      ? (stats.today.completed / stats.today.total) * 100 
+                    width: `${stats?.totalSchedules > 0 
+                      ? (stats.completedSchedules / stats.totalSchedules) * 100 
                       : 0}%` 
                   }}
                 ></div>
               </div>
               <div className="flex justify-between items-center">
                 <span className="text-sm text-gray-600">En retard</span>
-                <span className="text-lg font-semibold text-red-600">{stats?.today?.delayed || 0}</span>
+                <span className="text-lg font-semibold text-red-600">{stats?.totalSchedules - stats?.completedSchedules || 0}</span>
               </div>
             </div>
           </div>
@@ -512,7 +534,7 @@ const AdminDashboard = () => {
                         {report.status === 'pending' && (
                           <>
                             <button
-                              onClick={() => handleUpdateStatus(report._id, 'in_progress')}
+                              onClick={() => openStatusModal(report._id, 'in_progress')}
                               className="text-blue-600 hover:text-blue-900 text-xs"
                             >
                               En cours
@@ -524,7 +546,7 @@ const AdminDashboard = () => {
                               Ramassé
                             </button>
                             <button
-                              onClick={() => handleUpdateStatus(report._id, 'rejected')}
+                              onClick={() => openStatusModal(report._id, 'rejected')}
                               className="text-red-600 hover:text-red-900 text-xs"
                             >
                               Rejeter
@@ -540,7 +562,7 @@ const AdminDashboard = () => {
                               Ramassé
                             </button>
                             <button
-                              onClick={() => handleUpdateStatus(report._id, 'rejected')}
+                              onClick={() => openStatusModal(report._id, 'rejected')}
                               className="text-red-600 hover:text-red-900 text-xs"
                             >
                               Rejeter
@@ -676,6 +698,57 @@ const AdminDashboard = () => {
         onClose={hideNotification}
         duration={5000}
       />
+      {/* Modal de mise à jour du statut */}
+      {statusModal.isOpen && (
+        <div className="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
+          <div className="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-md bg-white">
+            <div className="mt-3">
+              <h3 className="text-lg font-medium text-gray-900 mb-4">
+                Modifier le statut du signalement
+              </h3>
+              
+              <div className="mb-4">
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Nouveau statut
+                </label>
+                <div className="px-3 py-2 bg-gray-100 rounded-md">
+                  <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getStatusColor(statusModal.newStatus)}`}>
+                    {getStatusLabel(statusModal.newStatus)}
+                  </span>
+                </div>
+              </div>
+
+              <div className="mb-6">
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Notes admin (optionnel)
+                </label>
+                <textarea
+                  value={statusModal.notes}
+                  onChange={(e) => setStatusModal({...statusModal, notes: e.target.value})}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  rows={3}
+                  placeholder="Ajoutez des notes explicatives..."
+                />
+              </div>
+
+              <div className="flex justify-end space-x-3">
+                <button
+                  onClick={closeStatusModal}
+                  className="px-4 py-2 bg-gray-300 text-gray-700 rounded-md hover:bg-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-500"
+                >
+                  Annuler
+                </button>
+                <button
+                  onClick={handleUpdateStatus}
+                  className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                >
+                  Confirmer
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

@@ -229,11 +229,11 @@ const InteractiveMap = () => {
           {/* Carte */}
           <div className="lg:col-span-3">
             <div className="bg-white rounded-lg shadow overflow-hidden">
-              <div style={{ height: '500px' }}>
+              <div style={{ height: '500px', position: 'relative', zIndex: 1 }}>
                 <MapContainer
                   center={mapCenter}
                   zoom={zoom}
-                  style={{ height: '100%', width: '100%' }}
+                  style={{ height: '100%', width: '100%', position: 'relative', zIndex: 1 }}
                 >
                   <TileLayer
                     url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"

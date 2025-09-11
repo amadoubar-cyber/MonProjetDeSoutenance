@@ -9,28 +9,29 @@ import {
   Users, 
   CheckCircle,
   ArrowRight,
-  Heart,
-  Phone,
-  Mail,
-  Github
+  Heart
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import api from '../services/api';
-import LoadingSpinner from '../components/LoadingSpinner';
+// import LoadingSpinner from '../components/LoadingSpinner';
 import '../styles/animations.css';
 
 const Home = () => {
+  // eslint-disable-next-line no-unused-vars
   const { isAuthenticated } = useAuth(); // eslint-disable-line no-unused-vars
 
   // Requêtes API
+  // eslint-disable-next-line no-unused-vars
   const { data: recentReports, isLoading: reportsLoading } = useQuery({
     queryKey: 'recentReports',
     queryFn: () => api.get('/reports?limit=5').then(res => res.data.reports || [])
   });
+  // eslint-disable-next-line no-unused-vars
   const { data: featuredArticles, isLoading: articlesLoading } = useQuery({
     queryKey: 'featuredArticles',
     queryFn: () => api.get('/articles/featured').then(res => res.data.articles || [])
   });
+  // eslint-disable-next-line no-unused-vars
   const { data: todaySchedule, isLoading: scheduleLoading } = useQuery({
     queryKey: 'todaySchedule',
     queryFn: () => api.get('/collection-schedule/today').then(res => res.data.schedules || [])
@@ -300,91 +301,6 @@ const Home = () => {
       </div>
 
 
-      {/* Footer */}
-      <footer className="bg-gray-900 text-white rounded-xl overflow-hidden">
-        <div className="px-4 py-6">
-          <div className="max-w-6xl mx-auto">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              {/* Logo et description */}
-                        <div>
-                <div className="flex items-center mb-2">
-                  <Heart className="w-5 h-5 text-blue-400 mr-2" />
-                  <h3 className="text-base font-bold">Gestion des Déchets - Labé</h3>
-                </div>
-                <p className="text-gray-300 text-xs mb-3">
-                  Ensemble, rendons notre ville plus propre !
-                </p>
-                <div className="flex space-x-2">
-                  <a href="https://facebook.com" className="w-6 h-6 bg-gray-800 rounded-full flex items-center justify-center hover:bg-blue-600 transition-colors duration-300">
-                    <span className="text-xs">📘</span>
-                  </a>
-                  <a href="https://twitter.com" className="w-6 h-6 bg-gray-800 rounded-full flex items-center justify-center hover:bg-blue-600 transition-colors duration-300">
-                    <span className="text-xs">🐦</span>
-                  </a>
-                  <a href="https://github.com" className="w-6 h-6 bg-gray-800 rounded-full flex items-center justify-center hover:bg-blue-600 transition-colors duration-300">
-                    <Github className="w-3 h-3" />
-                  </a>
-                </div>
-        </div>
-        
-              {/* Contact */}
-              <div>
-                <h4 className="text-sm font-semibold mb-2">Contact</h4>
-                <div className="space-y-1">
-              <div className="flex items-center">
-                    <Mail className="w-3 h-3 text-blue-400 mr-2" />
-                    <span className="text-gray-300 text-xs">contact@dechets-labe.gn</span>
-              </div>
-              <div className="flex items-center">
-                    <Phone className="w-3 h-3 text-blue-400 mr-2" />
-                    <span className="text-gray-300 text-xs">+224 123 456 789</span>
-              </div>
-              <div className="flex items-center">
-                    <Map className="w-3 h-3 text-blue-400 mr-2" />
-                    <span className="text-gray-300 text-xs">Labé, Guinée</span>
-                </div>
-                </div>
-              </div>
-              
-              {/* Liens utiles */}
-                <div>
-                <h4 className="text-sm font-semibold mb-2">Liens utiles</h4>
-                <div className="space-y-1">
-                  <Link to="/about" className="block text-gray-300 hover:text-blue-400 transition-colors duration-300 text-xs">
-                    À propos
-                  </Link>
-                  <Link to="/articles" className="block text-gray-300 hover:text-blue-400 transition-colors duration-300 text-xs">
-                    Sensibilisation
-                  </Link>
-                  <Link to="/calendar" className="block text-gray-300 hover:text-blue-400 transition-colors duration-300 text-xs">
-                    Calendrier
-                  </Link>
-                  <Link to="/statistics" className="block text-gray-300 hover:text-blue-400 transition-colors duration-300 text-xs">
-                    Statistiques
-                  </Link>
-                </div>
-                </div>
-              </div>
-              
-            {/* Ligne de séparation */}
-            <div className="border-t border-gray-700 mt-4 pt-3">
-              <div className="flex flex-col md:flex-row justify-between items-center">
-                <p className="text-gray-400 text-xs">
-                  © 2024 Gestion des Déchets - Labé. Tous droits réservés.
-                </p>
-                <div className="flex space-x-3 mt-2 md:mt-0">
-                  <a href="/legal" className="text-gray-400 hover:text-blue-400 transition-colors duration-300 text-xs">
-                    Mentions légales
-                  </a>
-                  <a href="/terms" className="text-gray-400 hover:text-blue-400 transition-colors duration-300 text-xs">
-                    CGU
-                  </a>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </footer>
     </div>
   );
 };

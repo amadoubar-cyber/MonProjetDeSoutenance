@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Outlet } from 'react-router-dom';
 import Navbar from './Navbar';
 import Sidebar from './Sidebar';
+import Footer from './Footer';
 import { useAuth } from '../contexts/AuthContext';
 
 const Layout = () => {
@@ -9,7 +10,7 @@ const Layout = () => {
   const { isAuthenticated, user } = useAuth();
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gray-50 flex flex-col">
       {/* Navbar */}
       <Navbar 
         onMenuClick={() => setSidebarOpen(true)}
@@ -25,11 +26,14 @@ const Layout = () => {
       )}
 
       {/* Contenu principal */}
-      <main className={sidebarOpen ? 'lg:ml-64' : ''}>
+      <main className={`flex-1 ${sidebarOpen ? 'lg:ml-64' : ''}`}>
         <div className="px-4 sm:px-6 lg:px-8 py-8">
           <Outlet />
         </div>
       </main>
+
+      {/* Footer */}
+      <Footer />
     </div>
   );
 };

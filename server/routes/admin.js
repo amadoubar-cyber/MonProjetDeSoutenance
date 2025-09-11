@@ -97,6 +97,18 @@ router.get('/dashboard', async (req, res) => {
     // Collectes du jour
     const todayCollections = await CollectionSchedule.getTodayCollections();
 
+    console.log('📊 Statistiques du dashboard:', {
+      totalUsers,
+      totalReports,
+      activeReports,
+      totalArticles,
+      totalSchedules,
+      pendingReports,
+      completedSchedules,
+      newUsersThisMonth,
+      reportsThisWeek
+    });
+
     res.json({
       statistics: {
         totalUsers,

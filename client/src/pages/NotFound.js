@@ -1,10 +1,12 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { Home, ArrowLeft } from 'lucide-react';
+import Footer from '../components/Footer';
 
 const NotFound = () => {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen flex flex-col bg-gray-50">
+      <div className="flex-1 flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-md w-full text-center">
         <div className="mb-8">
           <h1 className="text-9xl font-bold text-primary-600">404</h1>
@@ -40,6 +42,10 @@ const NotFound = () => {
           <p>Si vous pensez qu'il s'agit d'une erreur, contactez le support.</p>
         </div>
       </div>
+      </div>
+      
+      {/* Footer */}
+      <Footer />
     </div>
   );
 };

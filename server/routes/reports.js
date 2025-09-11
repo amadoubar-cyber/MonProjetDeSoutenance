@@ -188,14 +188,30 @@ router.get('/', [
     const reports = await Report.find(filter)
       .populate('reporter', 'firstName lastName')
       .populate('assignedTo', 'firstName lastName')
+      .populate('comments.user', 'firstName lastName')
       .sort({ createdAt: -1 })
       .skip(skip)
       .limit(limit);
 
+    // Ajouter les compteurs de réactions pour chaque signalement
+    const reportsWithReactions = reports.map(report => {
+      const reactionCounts = {
+        like: report.reactions.filter(r => r.type === 'like').length,
+        dislike: report.reactions.filter(r => r.type === 'dislike').length,
+        confirm: report.reactions.filter(r => r.type === 'confirm').length,
+        duplicate: report.reactions.filter(r => r.type === 'duplicate').length
+      };
+      
+      return {
+        ...report.toObject(),
+        reactions: reactionCounts
+      };
+    });
+
     const total = await Report.countDocuments(filter);
 
     res.json({
-      reports,
+      reports: reportsWithReactions,
       pagination: {
         current: page,
         pages: Math.ceil(total / limit),
@@ -221,7 +237,8 @@ router.get('/:id', async (req, res) => {
     const report = await Report.findById(req.params.id)
       .populate('reporter', 'firstName lastName')
       .populate('assignedTo', 'firstName lastName')
-      .populate('adminNotes.addedBy', 'firstName lastName');
+      .populate('adminNotes.addedBy', 'firstName lastName')
+      .populate('comments.user', 'firstName lastName');
 
     if (!report) {
       return res.status(404).json({
@@ -229,7 +246,20 @@ router.get('/:id', async (req, res) => {
       });
     }
 
-    res.json({ report });
+    // Ajouter les compteurs de réactions
+    const reactionCounts = {
+      like: report.reactions.filter(r => r.type === 'like').length,
+      dislike: report.reactions.filter(r => r.type === 'dislike').length,
+      confirm: report.reactions.filter(r => r.type === 'confirm').length,
+      duplicate: report.reactions.filter(r => r.type === 'duplicate').length
+    };
+
+    const reportWithReactions = {
+      ...report.toObject(),
+      reactions: reactionCounts
+    };
+
+    res.json({ report: reportWithReactions });
 
   } catch (error) {
     console.error('Erreur lors de la récupération du signalement:', error);
@@ -371,6 +401,289 @@ router.get('/user/my-reports', authenticate, async (req, res) => {
     res.status(500).json({
       message: 'Erreur serveur'
     });
+  }
+});
+
+// @route   POST /api/reports/:id/comments
+// @desc    Ajouter un commentaire à un signalement
+// @access  Private
+router.post('/:id/comments', authenticate, [
+  body('content').trim().isLength({ min: 1, max: 500 }).withMessage('Le commentaire doit contenir entre 1 et 500 caractères')
+], async (req, res) => {
+  try {
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) {
+      return res.status(400).json({
+        message: 'Données invalides',
+        errors: errors.array()
+      });
+    }
+
+    // Vérifier que l'ID est valide
+    if (!req.params.id || req.params.id === 'undefined' || req.params.id === 'null') {
+      return res.status(400).json({ message: 'ID du signalement invalide' });
+    }
+
+    const report = await Report.findById(req.params.id);
+    if (!report) {
+      return res.status(404).json({ message: 'Signalement non trouvé' });
+    }
+
+    const comment = {
+      user: req.user._id,
+      content: req.body.content
+    };
+
+    report.comments.push(comment);
+    await report.save();
+
+    // Populate le commentaire avec les informations de l'utilisateur
+    await report.populate('comments.user', 'firstName lastName');
+
+    res.json({
+      message: 'Commentaire ajouté avec succès',
+      comment: report.comments[report.comments.length - 1]
+    });
+
+  } catch (error) {
+    console.error('Erreur lors de l\'ajout du commentaire:', error);
+    res.status(500).json({ message: 'Erreur serveur' });
+  }
+});
+
+// @route   POST /api/reports/:id/reactions
+// @desc    Ajouter ou modifier une réaction à un signalement
+// @access  Private
+router.post('/:id/reactions', authenticate, [
+  body('type').isIn(['like', 'dislike', 'confirm', 'duplicate']).withMessage('Type de réaction invalide')
+], async (req, res) => {
+  try {
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) {
+      return res.status(400).json({
+        message: 'Données invalides',
+        errors: errors.array()
+      });
+    }
+
+    const report = await Report.findById(req.params.id);
+    if (!report) {
+      return res.status(404).json({ message: 'Signalement non trouvé' });
+    }
+
+    const { type } = req.body;
+    const userId = req.user._id;
+
+    // Vérifier si l'utilisateur a déjà réagi
+    const existingReactionIndex = report.reactions.findIndex(
+      reaction => reaction.user.toString() === userId.toString()
+    );
+
+    if (existingReactionIndex !== -1) {
+      // Mettre à jour la réaction existante
+      report.reactions[existingReactionIndex].type = type;
+    } else {
+      // Ajouter une nouvelle réaction
+      report.reactions.push({
+        user: userId,
+        type: type
+      });
+    }
+
+    await report.save();
+
+    // Compter les réactions
+    const reactionCounts = {
+      like: report.reactions.filter(r => r.type === 'like').length,
+      dislike: report.reactions.filter(r => r.type === 'dislike').length,
+      confirm: report.reactions.filter(r => r.type === 'confirm').length,
+      duplicate: report.reactions.filter(r => r.type === 'duplicate').length
+    };
+
+    res.json({
+      message: 'Réaction ajoutée avec succès',
+      reactionCounts,
+      userReaction: type
+    });
+
+  } catch (error) {
+    console.error('Erreur lors de l\'ajout de la réaction:', error);
+    res.status(500).json({ message: 'Erreur serveur' });
+  }
+});
+
+// @route   DELETE /api/reports/:id/reactions
+// @desc    Supprimer la réaction d'un utilisateur
+// @access  Private
+router.delete('/:id/reactions', authenticate, async (req, res) => {
+  try {
+    const report = await Report.findById(req.params.id);
+    if (!report) {
+      return res.status(404).json({ message: 'Signalement non trouvé' });
+    }
+
+    const userId = req.user._id;
+    report.reactions = report.reactions.filter(
+      reaction => reaction.user.toString() !== userId.toString()
+    );
+
+    await report.save();
+
+    // Compter les réactions
+    const reactionCounts = {
+      like: report.reactions.filter(r => r.type === 'like').length,
+      dislike: report.reactions.filter(r => r.type === 'dislike').length,
+      confirm: report.reactions.filter(r => r.type === 'confirm').length,
+      duplicate: report.reactions.filter(r => r.type === 'duplicate').length
+    };
+
+    res.json({
+      message: 'Réaction supprimée avec succès',
+      reactionCounts
+    });
+
+  } catch (error) {
+    console.error('Erreur lors de la suppression de la réaction:', error);
+    res.status(500).json({ message: 'Erreur serveur' });
+  }
+});
+
+// @route   GET /api/reports/:id/comments
+// @desc    Récupérer les commentaires d'un signalement
+// @access  Public
+router.get('/:id/comments', async (req, res) => {
+  try {
+    // Vérifier que l'ID est valide
+    if (!req.params.id || req.params.id === 'undefined' || req.params.id === 'null') {
+      return res.status(400).json({ message: 'ID du signalement invalide' });
+    }
+
+    const report = await Report.findById(req.params.id)
+      .populate('comments.user', 'firstName lastName')
+      .select('comments');
+
+    if (!report) {
+      return res.status(404).json({ message: 'Signalement non trouvé' });
+    }
+
+    res.json({
+      comments: report.comments.sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt))
+    });
+
+  } catch (error) {
+    console.error('Erreur lors de la récupération des commentaires:', error);
+    res.status(500).json({ message: 'Erreur serveur' });
+  }
+});
+
+// @route   GET /api/reports/:id/reactions
+// @desc    Récupérer les réactions d'un signalement
+// @access  Public
+router.get('/:id/reactions', async (req, res) => {
+  try {
+    const report = await Report.findById(req.params.id).select('reactions');
+    if (!report) {
+      return res.status(404).json({ message: 'Signalement non trouvé' });
+    }
+
+    const reactionCounts = {
+      like: report.reactions.filter(r => r.type === 'like').length,
+      dislike: report.reactions.filter(r => r.type === 'dislike').length,
+      confirm: report.reactions.filter(r => r.type === 'confirm').length,
+      duplicate: report.reactions.filter(r => r.type === 'duplicate').length
+    };
+
+    res.json({
+      reactionCounts,
+      totalReactions: report.reactions.length
+    });
+
+  } catch (error) {
+    console.error('Erreur lors de la récupération des réactions:', error);
+    res.status(500).json({ message: 'Erreur serveur' });
+  }
+});
+
+// @route   POST /api/reports/:id/mark-duplicate
+// @desc    Marquer un signalement comme doublon
+// @access  Private
+router.post('/:id/mark-duplicate', authenticate, [
+  body('originalReportId').isMongoId().withMessage('ID du signalement original invalide')
+], async (req, res) => {
+  try {
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) {
+      return res.status(400).json({
+        message: 'Données invalides',
+        errors: errors.array()
+      });
+    }
+
+    const { originalReportId } = req.body;
+    const duplicateReportId = req.params.id;
+
+    // Vérifier que les deux signalements existent
+    const [duplicateReport, originalReport] = await Promise.all([
+      Report.findById(duplicateReportId),
+      Report.findById(originalReportId)
+    ]);
+
+    if (!duplicateReport || !originalReport) {
+      return res.status(404).json({ message: 'Signalement non trouvé' });
+    }
+
+    // Marquer comme doublon
+    duplicateReport.isDuplicate = true;
+    duplicateReport.originalReport = originalReportId;
+    await duplicateReport.save();
+
+    // Ajouter à la liste des doublons du signalement original
+    originalReport.duplicateReports.push(duplicateReportId);
+    await originalReport.save();
+
+    res.json({
+      message: 'Signalement marqué comme doublon avec succès'
+    });
+
+  } catch (error) {
+    console.error('Erreur lors du marquage comme doublon:', error);
+    res.status(500).json({ message: 'Erreur serveur' });
+  }
+});
+
+// @route   POST /api/reports/:id/collect
+// @desc    Marquer un signalement comme collecté
+// @access  Private (Admin only)
+router.post('/:id/collect', authenticate, async (req, res) => {
+  try {
+    const reportId = req.params.id;
+    
+    // Vérifier que le signalement existe
+    const report = await Report.findById(reportId);
+    if (!report) {
+      return res.status(404).json({ message: 'Signalement non trouvé' });
+    }
+
+    // Marquer comme collecté
+    report.status = 'resolved';
+    report.collectedAt = new Date();
+    report.collectedBy = req.user.id;
+    
+    await report.save();
+
+    res.json({
+      message: 'Signalement marqué comme collecté',
+      report: {
+        id: report._id,
+        status: report.status,
+        collectedAt: report.collectedAt,
+        collectedBy: report.collectedBy
+      }
+    });
+
+  } catch (error) {
+    console.error('Erreur lors du marquage comme collecté:', error);
+    res.status(500).json({ message: 'Erreur serveur' });
   }
 });
 

@@ -4,6 +4,7 @@ import { useForm } from 'react-hook-form';
 import { Eye, EyeOff, Mail, Lock, AlertCircle } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import LoadingSpinner from '../components/LoadingSpinner';
+import Footer from '../components/Footer';
 
 const Login = () => {
   const [showPassword, setShowPassword] = useState(false);
@@ -42,16 +43,17 @@ const Login = () => {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 py-4 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-sm sm:max-w-md w-full space-y-4 bg-white rounded-lg shadow-xl border-2 border-primary-200 p-6 sm:p-8">
+    <div className="min-h-screen flex flex-col bg-gray-50">
+      <div className="flex-1 flex items-center justify-center py-4 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-md sm:max-w-lg w-full space-y-6 bg-white rounded-lg shadow-xl border-2 border-primary-200 p-8 sm:p-10">
         <div>
-          <div className="mx-auto h-8 w-8 bg-primary-600 rounded-md flex items-center justify-center">
-            <span className="text-white font-bold text-sm">GD</span>
+          <div className="mx-auto h-10 w-10 bg-primary-600 rounded-md flex items-center justify-center">
+            <span className="text-white font-bold text-base">GD</span>
           </div>
-          <h2 className="mt-3 text-center text-lg font-bold text-gray-900">
+          <h2 className="mt-4 text-center text-xl font-bold text-gray-900">
             Connexion à votre compte
           </h2>
-          <p className="mt-2 text-center text-sm text-gray-600">
+          <p className="mt-2 text-center text-base text-gray-600">
             Ou{' '}
             <Link
               to="/register"
@@ -201,6 +203,10 @@ const Login = () => {
           </div>
         </form>
       </div>
+      </div>
+      
+      {/* Footer */}
+      <Footer />
     </div>
   );
 };

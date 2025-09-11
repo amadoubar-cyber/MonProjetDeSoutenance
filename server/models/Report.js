@@ -66,6 +66,15 @@ const reportSchema = new mongoose.Schema({
     ref: 'User',
     default: null
   },
+  collectedAt: {
+    type: Date,
+    default: null
+  },
+  collectedBy: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'User',
+    default: null
+  },
   adminNotes: [{
     note: String,
     addedBy: {
@@ -92,6 +101,56 @@ const reportSchema = new mongoose.Schema({
   isPublic: {
     type: Boolean,
     default: true
+  },
+  comments: [{
+    user: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      required: true
+    },
+    content: {
+      type: String,
+      required: true,
+      trim: true,
+      maxlength: [500, 'Le commentaire ne peut pas dépasser 500 caractères']
+    },
+    createdAt: {
+      type: Date,
+      default: Date.now
+    },
+    isEdited: {
+      type: Boolean,
+      default: false
+    },
+    editedAt: Date
+  }],
+  reactions: [{
+    user: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      required: true
+    },
+    type: {
+      type: String,
+      enum: ['like', 'dislike', 'confirm', 'duplicate'],
+      required: true
+    },
+    createdAt: {
+      type: Date,
+      default: Date.now
+    }
+  }],
+  duplicateReports: [{
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'Report'
+  }],
+  isDuplicate: {
+    type: Boolean,
+    default: false
+  },
+  originalReport: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'Report'
   }
 }, {
   timestamps: true

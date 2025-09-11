@@ -6,16 +6,15 @@ import Login from './pages/Login';
 import Register from './pages/Register';
 import ReportsList from './pages/ReportsList';
 import ReportWaste from './pages/ReportWaste';
-import ReportDetail from './pages/ReportDetail';
+import ReportDetails from './pages/ReportDetails';
 import InteractiveMap from './pages/InteractiveMap';
-import InteractiveMapSimple from './pages/InteractiveMapSimple';
 import CollectionCalendar from './pages/CollectionCalendar';
 import Statistics from './pages/Statistics';
-import AwarenessArticles from './pages/AwarenessArticles';
-import AwarenessArticlesSimple from './pages/AwarenessArticlesSimple';
 import AdminDashboard from './pages/AdminDashboard';
 import AdminPlanning from './pages/AdminPlanning';
 import AdminUsers from './pages/AdminUsers';
+import AdminArticles from './pages/AdminArticles';
+import ArticlesList from './pages/ArticlesList';
 import CollectionHistory from './pages/CollectionHistory';
 import TestPlanning from './pages/TestPlanning';
 import Profile from './pages/Profile';
@@ -48,7 +47,7 @@ export const router = createBrowserRouter([
       },
       {
         path: "reports/:id",
-        element: <ReportDetail />
+        element: <ReportDetails />
       },
       {
         path: "map",
@@ -64,7 +63,7 @@ export const router = createBrowserRouter([
       },
       {
         path: "articles",
-        element: <AwarenessArticlesSimple />
+        element: <ArticlesList />
       },
       {
         path: "test",
@@ -99,6 +98,14 @@ export const router = createBrowserRouter([
         element: (
           <ProtectedRoute requiredRole="admin">
             <AdminUsers />
+          </ProtectedRoute>
+        )
+      },
+      {
+        path: "admin/articles",
+        element: (
+          <ProtectedRoute requiredRole="admin">
+            <AdminArticles />
           </ProtectedRoute>
         )
       },

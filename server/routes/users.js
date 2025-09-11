@@ -42,7 +42,7 @@ router.get('/:id', authenticate, async (req, res) => {
 // @access  Private
 router.put('/:id', authenticate, async (req, res) => {
   try {
-    const { firstName, lastName, email, role } = req.body;
+    const { firstName, lastName, email, phone, address, role } = req.body;
     
     const user = await User.findById(req.params.id);
     if (!user) {
@@ -54,9 +54,25 @@ router.put('/:id', authenticate, async (req, res) => {
       return res.status(403).json({ message: 'Accès refusé' });
     }
 
-    user.firstName = firstName || user.firstName;
-    user.lastName = lastName || user.lastName;
-    user.email = email || user.email;
+    // Mettre à jour les champs de base
+    if (firstName) user.firstName = firstName;
+    if (lastName) user.lastName = lastName;
+    if (email) user.email = email;
+    if (phone) user.phone = phone;
+    if (address) {
+      // Préserver les coordonnées existantes si elles existent
+      const existingCoordinates = user.address?.coordinates;
+      const hasValidCoordinates = existingCoordinates && 
+        typeof existingCoordinates === 'object' && 
+        existingCoordinates.lat !== undefined && 
+        existingCoordinates.lng !== undefined;
+      
+      user.address = { 
+        ...user.address, 
+        ...address,
+        coordinates: hasValidCoordinates ? existingCoordinates : { lat: 0, lng: 0 }
+      };
+    }
     
     // Seuls les admins peuvent changer le rôle
     if (req.user.role === 'admin' && role) {
@@ -64,7 +80,11 @@ router.put('/:id', authenticate, async (req, res) => {
     }
 
     await user.save();
-    res.json({ user });
+    
+    // Retourner l'utilisateur sans le mot de passe
+    const userResponse = user.toObject();
+    delete userResponse.password;
+    res.json({ user: userResponse });
   } catch (error) {
     console.error('Erreur lors de la mise à jour de l\'utilisateur:', error);
     res.status(500).json({ message: 'Erreur serveur' });

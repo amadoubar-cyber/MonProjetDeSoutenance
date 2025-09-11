@@ -104,7 +104,6 @@ const ReportDetail = () => {
             <div className="flex items-start justify-between mb-6">
               <div>
                 <h1 className="text-2xl font-bold text-gray-900 mb-2">
-                  Signalement #{report._id.slice(-8)}
                 </h1>
                 <p className="text-gray-600">
                   Créé {formatDistanceToNow(new Date(report.createdAt), { addSuffix: true, locale: fr })}

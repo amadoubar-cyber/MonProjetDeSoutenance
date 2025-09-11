@@ -1,20 +1,23 @@
 import React, { useState } from 'react';
 import { useQuery } from 'react-query';
-import { MapPin, Calendar, User, Eye, Filter, Search, Grid3X3, List } from 'lucide-react';
+import { MapPin, Calendar, User, Eye, Filter, Search, Grid3X3, List, MessageCircle, AlertTriangle, X, ZoomIn } from 'lucide-react';
 import { getReports } from '../services/api';
 import { formatDistanceToNow } from 'date-fns';
 import { fr } from 'date-fns/locale';
+import { Link } from 'react-router-dom';
 
 const ReportsList = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [sortBy, setSortBy] = useState('newest');
   const [viewMode, setViewMode] = useState('list'); // 'list' ou 'grid'
+  const [selectedImage, setSelectedImage] = useState(null); // Pour le modal d'image
 
   const { data: reportsResponse, isLoading, error } = useQuery('reports', getReports);
   
   // Extraire les données du tableau de la réponse
   const reports = reportsResponse?.data?.reports || [];
+  
 
   const getStatusColor = (status) => {
     switch (status) {
@@ -34,6 +37,15 @@ const ReportsList = () => {
       case 'rejected': return 'Rejeté';
       default: return 'Inconnu';
     }
+  };
+
+  // Fonctions pour le modal d'image
+  const openImageModal = (imageUrl, report) => {
+    setSelectedImage({ url: imageUrl, report });
+  };
+
+  const closeImageModal = () => {
+    setSelectedImage(null);
   };
 
   const filteredReports = (reports || []).filter(report => {
@@ -81,11 +93,12 @@ const ReportsList = () => {
 
   return (
     <div className="min-h-screen bg-neutral-50 py-8">
-      <div className="max-w-6xl mx-auto px-4">
+      <div className="max-w-8xl mx-auto px-4">
         <div className="mb-8">
           <h1 className="text-4xl font-bold text-gray-900 mb-3 font-heading">Signalements de déchets</h1>
           <p className="text-lg text-gray-600 font-body">Consultez tous les signalements de problèmes de déchets</p>
         </div>
+
 
         {/* Filtres et recherche */}
         <div className="bg-white rounded-lg shadow-lg p-4 mb-4">
@@ -159,20 +172,27 @@ const ReportsList = () => {
         {viewMode === 'list' ? (
           <div className="space-y-3">
             {sortedReports.map((report) => (
-              <div key={report._id} className="bg-white rounded-lg shadow-lg border border-gray-200 hover:shadow-xl transition-all duration-200">
+              <div key={report._id} className="bg-white rounded-lg shadow-lg border border-gray-200 hover:shadow-xl transition-all duration-200 min-h-[200px]">
                 <div className="flex">
                   {/* Image compacte */}
                   {report.imageUrl && (
-                    <div className="w-24 h-24 flex-shrink-0 overflow-hidden rounded-l-lg">
+                    <div 
+                      className="w-40 h-40 flex-shrink-0 overflow-hidden rounded-l-lg cursor-pointer hover:opacity-90 transition-opacity duration-200 relative group"
+                      onClick={() => openImageModal(report.imageUrl, report)}
+                    >
                       <img
                         src={report.imageUrl}
                         alt="Signalement"
                         className="w-full h-full object-cover"
                       />
+                      {/* Overlay avec icône de zoom */}
+                      <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-30 transition-all duration-200 flex items-center justify-center">
+                        <ZoomIn className="h-8 w-8 text-white opacity-0 group-hover:opacity-100 transition-opacity duration-200" />
+                      </div>
                     </div>
                   )}
 
-                  <div className="flex-1 p-4">
+                  <div className="flex-1 p-6">
                     {/* En-tête avec statut et date */}
                     <div className="flex items-center justify-between mb-2">
                       <div className="flex items-center space-x-3">
@@ -189,15 +209,26 @@ const ReportsList = () => {
                     </div>
 
                     {/* Description compacte */}
-                    <p className="text-gray-900 text-base mb-3 line-clamp-2">
+                    <p className="text-gray-900 text-lg mb-4 line-clamp-2">
                       {report.description}
                     </p>
 
+                    {/* Réactions Facebook-like */}
+                <div className="flex items-center justify-end mb-3">
+                  <Link
+                    to={`/reports/${report._id}`}
+                    className="flex items-center space-x-1 text-primary-600 hover:text-primary-700 text-sm font-medium"
+                  >
+                    <MessageCircle className="h-5 w-5" />
+                    <span>Commenter</span>
+                  </Link>
+                </div>
+
                     {/* Informations condensées en une ligne */}
-                    <div className="flex items-center justify-between text-sm text-gray-600">
+                    <div className="flex items-center justify-between text-base text-gray-600">
                       <div className="flex items-center space-x-4">
                         <div className="flex items-center">
-                          <User className="h-4 w-4 mr-2" />
+                          <User className="h-5 w-5 mr-2" />
                           <span className="truncate max-w-32">
                             {report.reporter?.firstName && report.reporter?.lastName 
                               ? `${report.reporter.firstName} ${report.reporter.lastName}`
@@ -207,7 +238,7 @@ const ReportsList = () => {
                         </div>
                         
                         <div className="flex items-center">
-                          <MapPin className="h-4 w-4 mr-2" />
+                          <MapPin className="h-5 w-5 mr-2" />
                           <span className="truncate max-w-40">
                             {report.location?.address || 'Adresse non spécifiée'}
                           </span>
@@ -226,10 +257,13 @@ const ReportsList = () => {
                           </span>
                         </div>
                         
-                                              <button className="flex items-center text-custom-blue hover:text-custom-blue-dark text-sm font-medium ml-2">
-                        <Eye className="h-4 w-4 mr-2" />
-                        Détails
-                      </button>
+                        <Link 
+                          to={`/reports/${report._id}`}
+                          className="flex items-center text-custom-blue hover:text-custom-blue-dark text-sm font-medium ml-2"
+                        >
+                          <Eye className="h-5 w-5 mr-2" />
+                          Détails
+                        </Link>
                       </div>
                     </div>
                   </div>
@@ -241,19 +275,26 @@ const ReportsList = () => {
           /* Version grille ultra-compacte */
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
             {sortedReports.map((report) => (
-              <div key={report._id} className="bg-white rounded-lg shadow-sm border border-gray-200 hover:shadow-md transition-all duration-200 overflow-hidden">
+              <div key={report._id} className="bg-white rounded-lg shadow-sm border border-gray-200 hover:shadow-md transition-all duration-200 overflow-hidden min-h-[300px]">
                 {/* Image */}
                 {report.imageUrl && (
-                  <div className="h-32 w-full overflow-hidden">
+                  <div 
+                    className="h-48 w-full overflow-hidden cursor-pointer hover:opacity-90 transition-opacity duration-200 relative group"
+                    onClick={() => openImageModal(report.imageUrl, report)}
+                  >
                     <img
                       src={report.imageUrl}
                       alt="Signalement"
                       className="w-full h-full object-cover"
                     />
+                    {/* Overlay avec icône de zoom */}
+                    <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-30 transition-all duration-200 flex items-center justify-center">
+                      <ZoomIn className="h-8 w-8 text-white opacity-0 group-hover:opacity-100 transition-opacity duration-200" />
+                    </div>
                   </div>
                 )}
 
-                <div className="p-3">
+                <div className="p-4">
                   {/* En-tête compact */}
                   <div className="flex items-center justify-between mb-2">
                     <span className={`px-2 py-1 rounded-full text-sm font-medium ${getStatusColor(report.status)}`}>
@@ -265,9 +306,30 @@ const ReportsList = () => {
                   </div>
 
                   {/* Description très courte */}
-                  <p className="text-gray-900 text-sm mb-2 line-clamp-2">
+                  <p className="text-gray-900 text-base mb-3 line-clamp-2">
                     {report.description}
                   </p>
+
+                  {/* Actions */}
+                  <div className="flex items-center justify-end mb-2">
+                    <div className="flex space-x-1">
+                      <Link 
+                        to={`/reports/${report._id}`}
+                        className="text-primary-600 hover:text-primary-700 text-xs font-medium flex items-center space-x-1"
+                        title="Commenter"
+                      >
+                        <MessageCircle className="h-3 w-3" />
+                        <span>Commenter</span>
+                      </Link>
+                      <Link 
+                        to={`/reports/${report._id}`}
+                        className="text-custom-blue hover:text-custom-blue-dark text-xs font-medium"
+                        title="Voir détails"
+                      >
+                        <Eye className="h-4 w-4" />
+                      </Link>
+                    </div>
+                  </div>
 
                   {/* Informations minimales */}
                   <div className="space-y-1 text-sm text-gray-600">
@@ -288,20 +350,14 @@ const ReportsList = () => {
                       </span>
                     </div>
                     
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center text-gray-500">
-                        <Calendar className="h-3 w-3 mr-1" />
-                        <span>
-                          {new Date(report.createdAt).toLocaleDateString('fr-FR', {
-                            day: '2-digit',
-                            month: '2-digit'
-                          })}
-                        </span>
-                      </div>
-                      
-                      <button className="text-custom-blue hover:text-custom-blue-dark text-xs font-medium">
-                        <Eye className="h-3 w-3" />
-                      </button>
+                    <div className="flex items-center text-gray-500">
+                      <Calendar className="h-3 w-3 mr-1" />
+                      <span>
+                        {new Date(report.createdAt).toLocaleDateString('fr-FR', {
+                          day: '2-digit',
+                          month: '2-digit'
+                        })}
+                      </span>
                     </div>
                   </div>
                 </div>
@@ -326,6 +382,81 @@ const ReportsList = () => {
           </div>
         )}
       </div>
+
+      {/* Modal d'image */}
+      {selectedImage && (
+        <div 
+          className="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50 p-4"
+          onClick={closeImageModal}
+        >
+          <div 
+            className="relative max-w-6xl max-h-[90vh] w-full"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Bouton de fermeture */}
+            <button
+              onClick={closeImageModal}
+              className="absolute top-4 right-4 z-10 bg-black bg-opacity-50 hover:bg-opacity-75 text-white rounded-full p-2 transition-all duration-200"
+            >
+              <X className="h-6 w-6" />
+            </button>
+            
+            {/* Image en grand */}
+            <div className="bg-white rounded-lg overflow-hidden shadow-2xl">
+              <img
+                src={selectedImage.url}
+                alt="Signalement en détail"
+                className="w-full h-auto max-h-[80vh] object-contain"
+              />
+              
+              {/* Informations du signalement */}
+              <div className="p-6 bg-gray-50">
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="text-xl font-bold text-gray-900">
+                    Détails du signalement
+                  </h3>
+                  <span className={`px-3 py-1 rounded-full text-sm font-medium ${getStatusColor(selectedImage.report.status)}`}>
+                    {getStatusText(selectedImage.report.status)}
+                  </span>
+                </div>
+                
+                <p className="text-gray-700 mb-4 text-lg">
+                  {selectedImage.report.description}
+                </p>
+                
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-gray-600">
+                  <div className="flex items-center">
+                    <User className="h-4 w-4 mr-2" />
+                    <span>
+                      {selectedImage.report.reporter?.firstName && selectedImage.report.reporter?.lastName 
+                        ? `${selectedImage.report.reporter.firstName} ${selectedImage.report.reporter.lastName}`
+                        : selectedImage.report.user?.username || 'Anonyme'
+                      }
+                    </span>
+                  </div>
+                  
+                  <div className="flex items-center">
+                    <MapPin className="h-4 w-4 mr-2" />
+                    <span>{selectedImage.report.location?.address || 'Adresse non spécifiée'}</span>
+                  </div>
+                  
+                  <div className="flex items-center">
+                    <Calendar className="h-4 w-4 mr-2" />
+                    <span>
+                      {formatDistanceToNow(new Date(selectedImage.report.createdAt), { addSuffix: true, locale: fr })}
+                    </span>
+                  </div>
+                  
+                  <div className="flex items-center">
+                    <AlertTriangle className="h-4 w-4 mr-2" />
+                    <span className="capitalize">{selectedImage.report.category || 'Non spécifié'}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

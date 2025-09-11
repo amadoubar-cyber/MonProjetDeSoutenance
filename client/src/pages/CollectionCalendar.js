@@ -35,7 +35,6 @@ const CollectionCalendar = () => {
   const loadSchedules = async () => {
     try {
       setLoading(true);
-      console.log('🔄 Chargement des plannings...');
       
       // Utiliser fetch directement pour éviter les problèmes d'axios
       const response = await fetch('http://localhost:5000/api/collection-schedule');

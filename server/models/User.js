@@ -68,7 +68,7 @@ const userSchema = new mongoose.Schema({
 });
 
 // Index pour les recherches
-userSchema.index({ email: 1 });
+// email: 1 est déjà indexé par unique: true
 userSchema.index({ role: 1 });
 userSchema.index({ 'address.coordinates': '2dsphere' });
 

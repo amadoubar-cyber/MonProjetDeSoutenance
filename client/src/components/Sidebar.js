@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { X, Home, AlertTriangle, Map, Calendar, FileText, User, BarChart3, Truck, Clock, Users } from 'lucide-react';
+import { X, Home, AlertTriangle, Map, Calendar, FileText, User, BarChart3, Truck, Clock, Users, Edit3 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 
 const Sidebar = ({ isOpen, onClose }) => {
@@ -24,6 +24,7 @@ const Sidebar = ({ isOpen, onClose }) => {
     { name: 'Tableau de bord', href: '/admin', icon: BarChart3 },
     { name: 'Gestion des plannings', href: '/admin/planning', icon: Calendar },
     { name: 'Gestion des Utilisateurs', href: '/admin/users', icon: Users },
+    { name: 'Gestion des Articles', href: '/admin/articles', icon: Edit3 },
     { name: 'Historique des collectes', href: '/admin/history', icon: Clock },
   ];
 

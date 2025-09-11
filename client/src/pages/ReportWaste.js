@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { MapContainer, TileLayer, Marker, Popup, useMapEvents } from 'react-leaflet';
-import { Camera, MapPin, AlertTriangle, Upload, X } from 'lucide-react';
+import { Camera, MapPin, AlertTriangle, Upload, X, Eye, Link as LinkIcon } from 'lucide-react';
 import { useMutation, useQueryClient } from 'react-query';
-import { reportWaste } from '../services/api';
+import { reportWaste, getReports } from '../services/api';
 import api from '../services/api';
 import Notification from '../components/Notification';
 import useNotification from '../hooks/useNotification';
@@ -24,6 +24,8 @@ const ReportWaste = () => {
   const [imagePreview, setImagePreview] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [locationError, setLocationError] = useState(null);
+  const [similarReports, setSimilarReports] = useState([]);
+  const [showSimilarReports, setShowSimilarReports] = useState(false);
   
   const queryClient = useQueryClient();
   const { register, handleSubmit, formState: { errors }, reset, setValue } = useForm();
@@ -64,6 +66,44 @@ const ReportWaste = () => {
     }
   }, [setValue]);
 
+  // Fonction pour détecter les signalements similaires
+  const checkSimilarReports = async (lat, lng, category) => {
+    try {
+      const response = await getReports();
+      const allReports = response.data.reports || [];
+      
+      const similar = allReports
+        .filter(report => 
+          report.category === category &&
+          !report.isDuplicate
+        )
+        .map(report => ({
+          ...report,
+          distance: calculateDistance(lat, lng, report.location.coordinates.lat, report.location.coordinates.lng)
+        }))
+        .filter(report => report.distance <= 0.5) // Dans un rayon de 500m
+        .sort((a, b) => a.distance - b.distance)
+        .slice(0, 3); // Limiter à 3 signalements similaires
+
+      setSimilarReports(similar);
+      setShowSimilarReports(similar.length > 0);
+    } catch (error) {
+      console.error('Erreur lors de la recherche de signalements similaires:', error);
+    }
+  };
+
+  // Fonction pour calculer la distance entre deux points
+  const calculateDistance = (lat1, lng1, lat2, lng2) => {
+    const R = 6371; // Rayon de la Terre en km
+    const dLat = (lat2 - lat1) * Math.PI / 180;
+    const dLng = (lng2 - lng1) * Math.PI / 180;
+    const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+      Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+      Math.sin(dLng/2) * Math.sin(dLng/2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+    return R * c;
+  };
+
   // Gestion de l'upload d'image
   const handleImageChange = (e) => {
     const file = e.target.files[0];
@@ -99,21 +139,28 @@ const ReportWaste = () => {
       return;
     }
 
-    setIsSubmitting(true);
-    const formData = new FormData();
-    formData.append('description', data.description);
-    formData.append('category', data.category || 'autre');
-    formData.append('location.address', data.address || 'Labé, Guinée');
-    
-    // Vérifier que les coordonnées sont valides
+    // Vérifier les coordonnées
     const lat = parseFloat(data.latitude);
     const lng = parseFloat(data.longitude);
     
     if (isNaN(lat) || isNaN(lng)) {
       showError('Coordonnées invalides. Veuillez cliquer sur la carte pour sélectionner un emplacement.');
-      setIsSubmitting(false);
       return;
     }
+
+    // Vérifier les signalements similaires
+    await checkSimilarReports(lat, lng, data.category);
+    
+    if (similarReports.length > 0) {
+      // Afficher un avertissement mais permettre la soumission
+      showError(`Attention: ${similarReports.length} signalement(s) similaire(s) trouvé(s) dans un rayon de 500m. Vérifiez s'il ne s'agit pas d'un doublon.`);
+    }
+
+    setIsSubmitting(true);
+    const formData = new FormData();
+    formData.append('description', data.description);
+    formData.append('category', data.category || 'autre');
+    formData.append('location.address', data.address || 'Labé, Guinée');
     
     formData.append('location.coordinates.lat', lat);
     formData.append('location.coordinates.lng', lng);
@@ -234,7 +281,7 @@ const ReportWaste = () => {
                   <option value="">Sélectionnez une catégorie</option>
                   <option value="ordures_non_ramassees">Ordures non ramassées</option>
                   <option value="depotoir_sauvage">Dépotoir sauvage</option>
-                  <option value="conteneur_plein">Conteneur plein</option>
+                  <option value="conteneur_plein"></option>
                   <option value="conteneur_casse">Conteneur cassé</option>
                   <option value="dechets_dangereux">Déchets dangereux</option>
                   <option value="autre">Autre</option>
@@ -371,6 +418,89 @@ const ReportWaste = () => {
           </div>
         </div>
       </div>
+
+      {/* Signalements similaires */}
+      {showSimilarReports && similarReports.length > 0 && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-lg max-w-2xl w-full max-h-96 overflow-y-auto">
+            <div className="p-6">
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="text-lg font-semibold text-gray-900 flex items-center">
+                  <AlertTriangle className="h-5 w-5 text-orange-500 mr-2" />
+                  Signalements similaires détectés
+                </h3>
+                <button
+                  onClick={() => setShowSimilarReports(false)}
+                  className="text-gray-400 hover:text-gray-600"
+                >
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
+              
+              <p className="text-sm text-gray-600 mb-4">
+                {similarReports.length} signalement(s) similaire(s) trouvé(s) dans un rayon de 500m. 
+                Vérifiez s'il ne s'agit pas d'un doublon avant de continuer.
+              </p>
+              
+              <div className="space-y-3">
+                {similarReports.map((report) => (
+                  <div key={report._id} className="border border-gray-200 rounded-lg p-3">
+                    <div className="flex items-start justify-between">
+                      <div className="flex-1">
+                        <div className="flex items-center space-x-2 mb-2">
+                          <span className="px-2 py-1 text-xs font-medium bg-yellow-100 text-yellow-800 rounded-full">
+                            {report.status}
+                          </span>
+                          <span className="text-xs text-gray-500">
+                            {Math.round(report.distance * 1000)}m
+                          </span>
+                        </div>
+                        
+                        <p className="text-sm text-gray-700 mb-2 line-clamp-2">
+                          {report.description}
+                        </p>
+                        
+                        <div className="flex items-center text-xs text-gray-500">
+                          <MapPin className="h-3 w-3 mr-1" />
+                          <span>{report.location.address}</span>
+                        </div>
+                      </div>
+                      
+                      <div className="flex space-x-2 ml-4">
+                        <button
+                          onClick={() => window.open(`/reports/${report._id}`, '_blank')}
+                          className="p-1 text-gray-400 hover:text-gray-600 transition-colors duration-200"
+                          title="Voir le signalement"
+                        >
+                          <Eye className="h-4 w-4" />
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+              
+              <div className="flex justify-end space-x-3 mt-6">
+                <button
+                  onClick={() => setShowSimilarReports(false)}
+                  className="px-4 py-2 text-sm text-gray-600 bg-gray-100 rounded-md hover:bg-gray-200 transition-colors duration-200"
+                >
+                  Annuler
+                </button>
+                <button
+                  onClick={() => {
+                    setShowSimilarReports(false);
+                    // Continuer avec la soumission
+                  }}
+                  className="px-4 py-2 text-sm bg-orange-600 text-white rounded-md hover:bg-orange-700 transition-colors duration-200"
+                >
+                  Continuer quand même
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
       
       {/* Notification */}
       <Notification

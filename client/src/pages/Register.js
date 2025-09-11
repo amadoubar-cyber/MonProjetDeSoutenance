@@ -4,6 +4,7 @@ import { useForm } from 'react-hook-form';
 import { Eye, EyeOff, Mail, Lock, User, Phone, MapPin, AlertCircle } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import LoadingSpinner from '../components/LoadingSpinner';
+import Footer from '../components/Footer';
 
 const Register = () => {
   const [showPassword, setShowPassword] = useState(false);
@@ -44,16 +45,17 @@ const Register = () => {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 py-4 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-md w-full space-y-4 bg-white rounded-lg shadow-xl border-2 border-primary-200 p-6">
+    <div className="min-h-screen flex flex-col bg-gray-50">
+      <div className="flex-1 flex items-center justify-center py-4 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-lg w-full space-y-6 bg-white rounded-lg shadow-xl border-2 border-primary-200 p-8">
         <div>
-          <div className="mx-auto h-8 w-8 bg-primary-600 rounded-md flex items-center justify-center">
-            <span className="text-white font-bold text-sm">GD</span>
+          <div className="mx-auto h-10 w-10 bg-primary-600 rounded-md flex items-center justify-center">
+            <span className="text-white font-bold text-base">GD</span>
           </div>
-          <h2 className="mt-3 text-center text-lg font-bold text-gray-900">
+          <h2 className="mt-4 text-center text-xl font-bold text-gray-900">
             Créer votre compte
           </h2>
-          <p className="mt-2 text-center text-sm text-gray-600">
+          <p className="mt-2 text-center text-base text-gray-600">
             Ou{' '}
             <Link
               to="/login"
@@ -64,17 +66,17 @@ const Register = () => {
           </p>
         </div>
 
-        <form className="mt-1 space-y-1.5" onSubmit={handleSubmit(onSubmit)}>
-          <div className="space-y-0.5">
+        <form className="mt-2 space-y-3" onSubmit={handleSubmit(onSubmit)}>
+          <div className="space-y-2">
             {/* Prénom et Nom */}
-            <div className="grid grid-cols-2 gap-1">
+            <div className="grid grid-cols-2 gap-3">
               <div>
-                <label htmlFor="firstName" className="label">
+                <label htmlFor="firstName" className="block text-sm font-medium text-gray-700 mb-1">
                   Prénom
                 </label>
                 <div className="relative">
                   <div className="absolute inset-y-0 left-0 pl-2 flex items-center pointer-events-none">
-                    <User className="h-3 w-3 text-gray-400" />
+                    <User className="h-4 w-4 text-gray-400" />
                   </div>
                   <input
                     {...register('firstName', {
@@ -86,25 +88,25 @@ const Register = () => {
                     })}
                     type="text"
                     autoComplete="given-name"
-                    className={`input pl-8 ${errors.firstName ? 'input-error' : ''}`}
+                    className={`w-full px-3 py-2 pl-8 border border-gray-300 rounded-md text-base focus:outline-none focus:ring-2 focus:ring-primary-500 ${errors.firstName ? 'border-red-500' : ''}`}
                     placeholder="Votre prénom"
                   />
                 </div>
                 {errors.firstName && (
-                  <div className="mt-0.5 flex items-center text-xs text-danger-600">
-                    <AlertCircle className="h-3 w-3 mr-1" />
+                  <div className="mt-1 flex items-center text-sm text-red-600">
+                    <AlertCircle className="h-4 w-4 mr-1" />
                     {errors.firstName.message}
                   </div>
                 )}
               </div>
 
               <div>
-                <label htmlFor="lastName" className="label">
+                <label htmlFor="lastName" className="block text-sm font-medium text-gray-700 mb-1">
                   Nom
                 </label>
                 <div className="relative">
                   <div className="absolute inset-y-0 left-0 pl-2 flex items-center pointer-events-none">
-                    <User className="h-3 w-3 text-gray-400" />
+                    <User className="h-4 w-4 text-gray-400" />
                   </div>
                   <input
                     {...register('lastName', {
@@ -116,13 +118,13 @@ const Register = () => {
                     })}
                     type="text"
                     autoComplete="family-name"
-                    className={`input pl-8 ${errors.lastName ? 'input-error' : ''}`}
+                    className={`w-full px-3 py-2 pl-8 border border-gray-300 rounded-md text-base focus:outline-none focus:ring-2 focus:ring-primary-500 ${errors.lastName ? 'border-red-500' : ''}`}
                     placeholder="Votre nom"
                   />
                 </div>
                 {errors.lastName && (
-                  <div className="mt-0.5 flex items-center text-xs text-danger-600">
-                    <AlertCircle className="h-3 w-3 mr-1" />
+                  <div className="mt-1 flex items-center text-sm text-red-600">
+                    <AlertCircle className="h-4 w-4 mr-1" />
                     {errors.lastName.message}
                   </div>
                 )}
@@ -131,12 +133,12 @@ const Register = () => {
 
             {/* Email */}
             <div>
-              <label htmlFor="email" className="label">
+              <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-1">
                 Adresse email
               </label>
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-2 flex items-center pointer-events-none">
-                  <Mail className="h-3 w-3 text-gray-400" />
+                  <Mail className="h-4 w-4 text-gray-400" />
                 </div>
                 <input
                   {...register('email', {
@@ -148,13 +150,13 @@ const Register = () => {
                   })}
                   type="email"
                   autoComplete="email"
-                  className={`input pl-8 ${errors.email ? 'input-error' : ''}`}
+                  className={`w-full px-3 py-2 pl-8 border border-gray-300 rounded-md text-base focus:outline-none focus:ring-2 focus:ring-primary-500 ${errors.email ? 'border-red-500' : ''}`}
                   placeholder="jean.dupont@email.com"
                 />
               </div>
               {errors.email && (
-                <div className="mt-0.5 flex items-center text-xs text-danger-600">
-                  <AlertCircle className="h-3 w-3 mr-1" />
+                <div className="mt-1 flex items-center text-sm text-red-600">
+                  <AlertCircle className="h-4 w-4 mr-1" />
                   {errors.email.message}
                 </div>
               )}
@@ -162,12 +164,12 @@ const Register = () => {
 
             {/* Téléphone */}
             <div>
-              <label htmlFor="phone" className="label">
+              <label htmlFor="phone" className="block text-sm font-medium text-gray-700 mb-1">
                 Téléphone (optionnel)
               </label>
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-2 flex items-center pointer-events-none">
-                  <Phone className="h-3 w-3 text-gray-400" />
+                  <Phone className="h-4 w-4 text-gray-400" />
                 </div>
                 <input
                   {...register('phone', {
@@ -178,13 +180,13 @@ const Register = () => {
                   })}
                   type="tel"
                   autoComplete="tel"
-                  className={`input pl-8 ${errors.phone ? 'input-error' : ''}`}
+                  className={`w-full px-3 py-2 pl-8 border border-gray-300 rounded-md text-base focus:outline-none focus:ring-2 focus:ring-primary-500 ${errors.phone ? 'border-red-500' : ''}`}
                   placeholder="+224 123 456 789 ou 06 12 34 56 78"
                 />
               </div>
               {errors.phone && (
-                <div className="mt-0.5 flex items-center text-xs text-danger-600">
-                  <AlertCircle className="h-3 w-3 mr-1" />
+                <div className="mt-1 flex items-center text-sm text-red-600">
+                  <AlertCircle className="h-4 w-4 mr-1" />
                   {errors.phone.message}
                 </div>
               )}
@@ -192,18 +194,18 @@ const Register = () => {
 
             {/* Adresse */}
             <div>
-              <label htmlFor="address" className="label">
+              <label htmlFor="address" className="block text-sm font-medium text-gray-700 mb-1">
                 Adresse (optionnel)
               </label>
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-2 flex items-center pointer-events-none">
-                  <MapPin className="h-3 w-3 text-gray-400" />
+                  <MapPin className="h-4 w-4 text-gray-400" />
                 </div>
                 <input
                   {...register('address.street')}
                   type="text"
                   autoComplete="street-address"
-                  className="input pl-8"
+                  className="w-full px-3 py-2 pl-8 border border-gray-300 rounded-md text-base focus:outline-none focus:ring-2 focus:ring-primary-500"
                   placeholder="Votre adresse"
                 />
               </div>
@@ -211,12 +213,12 @@ const Register = () => {
 
             {/* Mot de passe */}
             <div>
-              <label htmlFor="password" className="label">
+              <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-1">
                 Mot de passe
               </label>
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-2 flex items-center pointer-events-none">
-                  <Lock className="h-3 w-3 text-gray-400" />
+                  <Lock className="h-4 w-4 text-gray-400" />
                 </div>
                 <input
                   {...register('password', {
@@ -228,7 +230,7 @@ const Register = () => {
                   })}
                   type={showPassword ? 'text' : 'password'}
                   autoComplete="new-password"
-                  className={`input pl-8 pr-8 ${errors.password ? 'input-error' : ''}`}
+                  className={`w-full px-3 py-2 pl-8 pr-8 border border-gray-300 rounded-md text-base focus:outline-none focus:ring-2 focus:ring-primary-500 ${errors.password ? 'border-red-500' : ''}`}
                   placeholder="Votre mot de passe"
                 />
                 <button
@@ -237,15 +239,15 @@ const Register = () => {
                   onClick={() => setShowPassword(!showPassword)}
                 >
                   {showPassword ? (
-                    <EyeOff className="h-3 w-3 text-gray-400 hover:text-gray-500" />
+                    <EyeOff className="h-4 w-4 text-gray-400 hover:text-gray-500" />
                   ) : (
-                    <Eye className="h-3 w-3 text-gray-400 hover:text-gray-500" />
+                    <Eye className="h-4 w-4 text-gray-400 hover:text-gray-500" />
                   )}
                 </button>
               </div>
               {errors.password && (
-                <div className="mt-0.5 flex items-center text-xs text-danger-600">
-                  <AlertCircle className="h-3 w-3 mr-1" />
+                <div className="mt-1 flex items-center text-sm text-red-600">
+                  <AlertCircle className="h-4 w-4 mr-1" />
                   {errors.password.message}
                 </div>
               )}
@@ -253,12 +255,12 @@ const Register = () => {
 
             {/* Confirmation du mot de passe */}
             <div>
-              <label htmlFor="confirmPassword" className="label">
+              <label htmlFor="confirmPassword" className="block text-sm font-medium text-gray-700 mb-1">
                 Confirmer le mot de passe
               </label>
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-2 flex items-center pointer-events-none">
-                  <Lock className="h-3 w-3 text-gray-400" />
+                  <Lock className="h-4 w-4 text-gray-400" />
                 </div>
                 <input
                   {...register('confirmPassword', {
@@ -267,7 +269,7 @@ const Register = () => {
                   })}
                   type={showConfirmPassword ? 'text' : 'password'}
                   autoComplete="new-password"
-                  className={`input pl-8 pr-8 ${errors.confirmPassword ? 'input-error' : ''}`}
+                  className={`w-full px-3 py-2 pl-8 pr-8 border border-gray-300 rounded-md text-base focus:outline-none focus:ring-2 focus:ring-primary-500 ${errors.confirmPassword ? 'border-red-500' : ''}`}
                   placeholder="Confirmez votre mot de passe"
                 />
                 <button
@@ -276,15 +278,15 @@ const Register = () => {
                   onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                 >
                   {showConfirmPassword ? (
-                    <EyeOff className="h-3 w-3 text-gray-400 hover:text-gray-500" />
+                    <EyeOff className="h-4 w-4 text-gray-400 hover:text-gray-500" />
                   ) : (
-                    <Eye className="h-3 w-3 text-gray-400 hover:text-gray-500" />
+                    <Eye className="h-4 w-4 text-gray-400 hover:text-gray-500" />
                   )}
                 </button>
               </div>
               {errors.confirmPassword && (
-                <div className="mt-0.5 flex items-center text-xs text-danger-600">
-                  <AlertCircle className="h-3 w-3 mr-1" />
+                <div className="mt-1 flex items-center text-sm text-red-600">
+                  <AlertCircle className="h-4 w-4 mr-1" />
                   {errors.confirmPassword.message}
                 </div>
               )}
@@ -298,9 +300,9 @@ const Register = () => {
               name="terms"
               type="checkbox"
               required
-              className="h-3 w-3 text-primary-600 focus:ring-primary-500 border-gray-300 rounded"
+              className="h-4 w-4 text-primary-600 focus:ring-primary-500 border-gray-300 rounded"
             />
-            <label htmlFor="terms" className="ml-1 block text-xs text-gray-900">
+            <label htmlFor="terms" className="ml-2 block text-sm text-gray-900">
               J'accepte les{' '}
               <Link to="/terms" className="text-primary-600 hover:text-primary-500">
                 conditions d'utilisation
@@ -317,7 +319,7 @@ const Register = () => {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="group relative w-full flex justify-center py-1 px-2 border border-transparent text-xs font-medium rounded-md text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-200"
+              className="group relative w-full flex justify-center py-3 px-4 border border-transparent text-base font-medium rounded-md text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-200"
             >
               {isSubmitting ? (
                 <LoadingSpinner size="sm" className="text-white" />
@@ -333,17 +335,17 @@ const Register = () => {
               <div className="absolute inset-0 flex items-center">
                 <div className="w-full border-t border-gray-300" />
               </div>
-              <div className="relative flex justify-center text-xs">
-                <span className="px-1 bg-white text-gray-500">
+              <div className="relative flex justify-center text-sm">
+                <span className="px-2 bg-white text-gray-500">
                   Déjà un compte ?
                 </span>
               </div>
             </div>
 
-            <div className="mt-0.5">
+            <div className="mt-2">
               <Link
                 to="/login"
-                className="w-full flex justify-center py-0.5 px-2 border border-gray-300 rounded-md shadow-sm text-xs font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 transition-colors duration-200"
+                className="w-full flex justify-center py-2 px-4 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 transition-colors duration-200"
               >
                 Se connecter
               </Link>
@@ -351,6 +353,10 @@ const Register = () => {
           </div>
         </form>
       </div>
+      </div>
+      
+      {/* Footer */}
+      <Footer />
     </div>
   );
 };

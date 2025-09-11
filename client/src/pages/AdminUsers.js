@@ -19,7 +19,7 @@ const AdminUsers = () => {
     email: '',
     phone: '',
     address: { street: '' },
-    role: 'user'
+    role: 'citizen'
   });
 
   // Charger les utilisateurs
@@ -104,7 +104,7 @@ const AdminUsers = () => {
       email: user.email || '',
       phone: user.phone || '',
       address: { street: user.address?.street || '' },
-      role: user.role || 'user'
+      role: user.role || 'citizen'
     });
     setShowEditModal(true);
   };
@@ -126,14 +126,15 @@ const AdminUsers = () => {
 
       if (response.ok) {
         const updatedUser = await response.json();
-        setUsers(users.map(u => u._id === userToEdit._id ? updatedUser : u));
+        setUsers(users.map(u => u._id === userToEdit._id ? updatedUser.user : u));
         setShowEditModal(false);
         setUserToEdit(null);
       } else {
-        console.error('Erreur lors de la modification');
+        const errorData = await response.json();
+        console.error('Erreur lors de la modification:', errorData.message);
       }
     } catch (error) {
-      console.error('Erreur:', error);
+      console.error('Erreur:', error.message);
     }
   };
 
@@ -200,8 +201,9 @@ const AdminUsers = () => {
                   className="px-4 py-4 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-lg"
                 >
                   <option value="all">Tous</option>
-                  <option value="user">Utilisateur</option>
-                  <option value="admin">Admin</option>
+                  <option value="citizen">Citoyen</option>
+                  <option value="admin">Administrateur</option>
+                  <option value="collector">Collecteur</option>
                 </select>
               </div>
             </div>
@@ -273,9 +275,13 @@ const AdminUsers = () => {
                       <span className={`inline-flex px-4 py-2 text-sm font-semibold rounded-full ${
                         user.role === 'admin' 
                           ? 'bg-red-100 text-red-800' 
+                          : user.role === 'collector'
+                          ? 'bg-green-100 text-green-800'
                           : 'bg-blue-100 text-blue-800'
                       }`}>
-                        {user.role === 'admin' ? 'Admin' : 'User'}
+                        {user.role === 'admin' ? 'Administrateur' : 
+                         user.role === 'collector' ? 'Collecteur' : 
+                         'Citoyen'}
                       </span>
                     </td>
                     <td className="px-8 py-6">
@@ -418,8 +424,9 @@ const AdminUsers = () => {
                       onChange={(e) => setEditFormData({...editFormData, role: e.target.value})}
                       className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm"
                     >
-                      <option value="user">Utilisateur</option>
+                      <option value="citizen">Citoyen</option>
                       <option value="admin">Administrateur</option>
+                      <option value="collector">Collecteur</option>
                     </select>
                   </div>
                   <div className="flex space-x-3 pt-4">

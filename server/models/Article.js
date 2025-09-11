@@ -12,15 +12,10 @@ const articleSchema = new mongoose.Schema({
     required: true,
     unique: true,
     lowercase: true
-
-
-
-
-    
   },
   excerpt: {
     type: String,
-    required: [true, 'L\'extrait est requis'],
+    required: false,
     trim: true,
     maxlength: [500, 'L\'extrait ne peut pas dépasser 500 caractères']
   },
@@ -136,25 +131,13 @@ const articleSchema = new mongoose.Schema({
 });
 
 // Index pour les recherches et le SEO
-articleSchema.index({ slug: 1 });
+// slug: 1 est déjà indexé par unique: true
 articleSchema.index({ status: 1, publishedAt: -1 });
 articleSchema.index({ category: 1 });
 articleSchema.index({ tags: 1 });
 articleSchema.index({ isFeatured: 1, publishedAt: -1 });
 articleSchema.index({ title: 'text', content: 'text', excerpt: 'text' });
 
-// Middleware pour générer le slug avant sauvegarde
-articleSchema.pre('save', function(next) {
-  if (this.isModified('title') && !this.slug) {
-    this.slug = this.title
-      .toLowerCase()
-      .replace(/[^a-z0-9\s-]/g, '')
-      .replace(/\s+/g, '-')
-      .replace(/-+/g, '-')
-      .trim('-');
-  }
-  next();
-});
 
 // Middleware pour calculer le temps de lecture
 articleSchema.pre('save', function(next) {
@@ -217,6 +200,19 @@ articleSchema.statics.getRecent = function(limit = 5) {
     .populate('author', 'firstName lastName')
     .limit(limit);
 };
+
+// Hook pre-save pour générer automatiquement le slug si manquant
+articleSchema.pre('save', function(next) {
+  if (!this.slug && this.title) {
+    this.slug = this.title
+      .toLowerCase()
+      .replace(/[^a-z0-9\s-]/g, '') // Supprimer les caractères spéciaux
+      .replace(/\s+/g, '-') // Remplacer les espaces par des tirets
+      .replace(/-+/g, '-') // Remplacer les tirets multiples par un seul
+      .trim('-'); // Supprimer les tirets en début/fin
+  }
+  next();
+});
 
 module.exports = mongoose.model('Article', articleSchema);
 
