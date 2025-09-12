@@ -1,0 +1,24 @@
+services:
+  # Backend API
+  - type: web
+    name: gestion-dechets-api
+    env: node
+    buildCommand: cd server && npm install
+    startCommand: cd server && node working-auth.js
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+
+  # Frontend
+  - type: web
+    name: gestion-dechets-frontend
+    env: static
+    buildCommand: cd client && npm install && npm run build
+    staticPublishPath: ./client/build
+    envVars:
+      - key: REACT_APP_API_URL
+        value: https://gestion-dechets-api.onrender.com/api

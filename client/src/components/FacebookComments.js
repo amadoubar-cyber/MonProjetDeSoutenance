@@ -36,8 +36,10 @@ const FacebookComments = ({ reportId, onCommentChange }) => {
   const loadComments = async () => {
     try {
       setLoading(true);
-      // eslint-disable-next-line no-unused-vars
+      console.log('Chargement des commentaires pour le signalement:', reportId);
+      
       const response = await commentsAPI.get(reportId);
+      console.log('Réponse API commentaires:', response);
       
       // S'assurer que comments est toujours un tableau
       const commentsData = response.data;
@@ -46,10 +48,20 @@ const FacebookComments = ({ reportId, onCommentChange }) => {
       } else if (commentsData && Array.isArray(commentsData.comments)) {
         setComments(commentsData.comments);
       } else {
+        console.log('Format de données inattendu:', commentsData);
         setComments([]);
       }
     } catch (error) {
       console.error('Erreur lors du chargement des commentaires:', error);
+      console.error('Détails de l\'erreur:', error.response?.data || error.message);
+      
+      // Afficher un message d'erreur plus informatif
+      if (error.response?.status === 404) {
+        console.error('Signalement non trouvé avec l\'ID:', reportId);
+      } else if (error.response?.status === 400) {
+        console.error('ID de signalement invalide:', reportId);
+      }
+      
       setComments([]);
     } finally {
       setLoading(false);
@@ -112,7 +124,16 @@ const FacebookComments = ({ reportId, onCommentChange }) => {
     return (
       <div className="bg-white rounded-lg border border-gray-200 p-6">
         <h2 className="text-lg font-semibold text-gray-900 mb-4">💬 Communication entre utilisateurs</h2>
-        <p className="text-gray-500">Chargement des commentaires...</p>
+        <div className="text-center py-8 text-gray-500">
+          <MessageCircle className="h-12 w-12 mx-auto mb-3 text-gray-300" />
+          <p className="text-red-600 font-medium">Erreur : ID de signalement invalide</p>
+          <p className="text-sm text-gray-400 mt-2">
+            Impossible de charger les commentaires. L'ID du signalement est manquant ou incorrect.
+          </p>
+          <p className="text-xs text-gray-400 mt-1">
+            ID reçu : {reportId || 'undefined'}
+          </p>
+        </div>
       </div>
     );
   }
@@ -187,6 +208,9 @@ const FacebookComments = ({ reportId, onCommentChange }) => {
             <p>💬 Aucune communication pour le moment</p>
             <p className="text-sm">Soyez le premier à communiquer avec les autres utilisateurs !</p>
             <p className="text-xs text-gray-400 mt-2">Partagez vos observations, posez des questions, ou donnez des conseils</p>
+            <p className="text-xs text-gray-400 mt-1">
+              Signalement ID: {reportId}
+            </p>
           </div>
         ) : (
           (comments || []).map((comment) => (

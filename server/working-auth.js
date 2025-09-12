@@ -5,6 +5,7 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const multer = require('multer');
 const path = require('path');
+const Report = require('./models/Report');
 require('dotenv').config();
 
 const app = express();
@@ -290,6 +291,56 @@ app.get('/api/reports', async (req, res) => {
     });
   } catch (error) {
     console.error('Erreur lors du chargement des signalements:', error);
+    res.status(500).json({ message: 'Erreur serveur' });
+  }
+});
+
+// GET /api/reports/:id - Récupérer un signalement par ID
+app.get('/api/reports/:id', async (req, res) => {
+  try {
+    const report = await Report.findById(req.params.id)
+      .populate('reporter', 'firstName lastName')
+      .populate('assignedTo', 'firstName lastName')
+      .populate('adminNotes.addedBy', 'firstName lastName')
+      .populate('comments.user', 'firstName lastName');
+
+    if (!report) {
+      return res.status(404).json({
+        message: 'Signalement non trouvé'
+      });
+    }
+
+    res.json({
+      report: report
+    });
+  } catch (error) {
+    console.error('Erreur lors de la récupération du signalement:', error);
+    res.status(500).json({ message: 'Erreur serveur' });
+  }
+});
+
+// GET /api/reports/:id/comments - Récupérer les commentaires d'un signalement
+app.get('/api/reports/:id/comments', async (req, res) => {
+  try {
+    // Vérifier que l'ID est valide
+    if (!req.params.id || req.params.id === 'undefined' || req.params.id === 'null') {
+      return res.status(400).json({ message: 'ID du signalement invalide' });
+    }
+
+    const report = await Report.findById(req.params.id)
+      .populate('comments.user', 'firstName lastName')
+      .select('comments');
+
+    if (!report) {
+      return res.status(404).json({ message: 'Signalement non trouvé' });
+    }
+
+    res.json({
+      comments: report.comments.sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt))
+    });
+
+  } catch (error) {
+    console.error('Erreur lors de la récupération des commentaires:', error);
     res.status(500).json({ message: 'Erreur serveur' });
   }
 });
