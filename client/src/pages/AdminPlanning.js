@@ -89,10 +89,10 @@ const AdminPlanning = () => {
     setEditingSchedule(schedule);
     setFormData({
       zone: schedule.zone?.name || schedule.zone || '',
-      date: schedule.date,
-      timeSlot: schedule.timeSlot,
-      wasteType: schedule.wasteType,
-      status: schedule.status
+      date: schedule.date ? new Date(schedule.date).toISOString().split('T')[0] : '',
+      timeSlot: schedule.timeSlot || { start: '', end: '' },
+      wasteType: schedule.wasteType || 'general',
+      status: schedule.status || 'scheduled'
     });
     setShowModal(true);
   };
@@ -682,10 +682,10 @@ const AdminPlanning = () => {
                   </label>
                     <input
                       type="text"
-                    name="zone"
-                    value={formData.zone}
-                    onChange={handleInputChange}
-                    required
+                      name="zone"
+                      value={formData.zone}
+                      onChange={handleInputChange}
+                      required
                       placeholder="Entrez le nom de la zone (ex: Tata, Daka, Pounthioun...)"
                       className="w-full px-4 py-2 border-2 border-blue-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
                     />

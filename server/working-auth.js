@@ -215,8 +215,6 @@ reportSchema.virtual('imageUrl').get(function() {
 reportSchema.set('toJSON', { virtuals: true });
 reportSchema.set('toObject', { virtuals: true });
 
-const Report = mongoose.model('Report', reportSchema);
-
 // Schéma pour les plannings de collecte
 const collectionScheduleSchema = new mongoose.Schema({
   zone: {

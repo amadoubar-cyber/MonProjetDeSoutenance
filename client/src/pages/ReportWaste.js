@@ -44,10 +44,7 @@ const ReportWaste = () => {
           setLocationError(null);
         },
         (error) => {
-          // Ne pas afficher l'erreur en console si l'utilisateur a refusé la géolocalisation
-          if (error.code !== error.PERMISSION_DENIED) {
-            console.log('Erreur géolocalisation:', error);
-          }
+          // Gestion silencieuse des erreurs de géolocalisation
           setLocationError('Impossible d\'obtenir votre position. Veuillez cliquer sur la carte pour sélectionner Labé ou votre emplacement exact.');
           // Garder Labé comme position par défaut
           setValue('latitude', 11.3167);

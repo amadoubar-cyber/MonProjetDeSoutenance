@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useQuery } from 'react-query';
 import { MapPin, Calendar, User, Eye, Filter, Search, Grid3X3, List, MessageCircle, AlertTriangle, X, ZoomIn } from 'lucide-react';
-import { getReports } from '../services/api';
+import { getReports, getImageUrl } from '../services/api';
 import { formatDistanceToNow } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import { Link } from 'react-router-dom';

@@ -53,7 +53,7 @@ const InteractiveMap = () => {
           setZoom(15);
         },
         (error) => {
-          console.log('Erreur de géolocalisation:', error);
+          // Gestion silencieuse des erreurs de géolocalisation
           // Garder Labé comme position par défaut si la géolocalisation échoue
           setMapCenter([11.3167, -12.2833]);
           setZoom(12);

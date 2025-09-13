@@ -10,7 +10,7 @@ import {
   Tag,
   Eye
 } from 'lucide-react';
-import { getReport } from '../services/api';
+import { getReport, getImageUrl } from '../services/api';
 import FacebookComments from '../components/FacebookComments';
 import SimilarReports from '../components/SimilarReports';
 import useNotification from '../hooks/useNotification';
@@ -185,7 +185,7 @@ const ReportDetails = () => {
                   {report.images.map((image, index) => (
                     <div key={index} className="relative group">
                       <img
-                        src={`/uploads/reports/${image.filename}`}
+                        src={getImageUrl(image.filename)}
                         alt={`Signalement ${index + 1}`}
                         className="w-full h-48 object-cover rounded-lg border border-gray-200"
                       />

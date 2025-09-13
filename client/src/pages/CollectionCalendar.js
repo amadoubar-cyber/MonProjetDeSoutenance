@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { format, startOfMonth, endOfMonth, eachDayOfInterval, isSameDay, isToday, addMonths, subMonths } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import { ChevronLeft, ChevronRight, Calendar, Clock, MapPin, Trash2, RefreshCw, Flag } from 'lucide-react';
+import api from '../services/api';
 
 const CollectionCalendar = () => {
   const [currentDate, setCurrentDate] = useState(new Date());
@@ -9,6 +10,7 @@ const CollectionCalendar = () => {
   const [loading, setLoading] = useState(true);
   const [selectedDate, setSelectedDate] = useState(null);
   const [filter, setFilter] = useState('all');
+  const [zoneFilter, setZoneFilter] = useState('all');
   const [showReportModal, setShowReportModal] = useState(false);
   const [selectedSchedule, setSelectedSchedule] = useState(null);
   const [reportData, setReportData] = useState({ issue: '', description: '' });
@@ -36,13 +38,17 @@ const CollectionCalendar = () => {
     try {
       setLoading(true);
       
-      // Utiliser fetch directement pour éviter les problèmes d'axios
-      const response = await fetch('http://localhost:5000/api/collection-schedule');
-      const data = await response.json();
+      // Utiliser le service API configuré
+      const response = await api.get('/collection-schedule');
+      const data = response.data;
+      
+      // console.log('📊 Données reçues dans CollectionCalendar:', data);
       
       if (data.schedules && Array.isArray(data.schedules)) {
         setSchedules(data.schedules);
+        // console.log('✅ Plannings chargés:', data.schedules.length);
       } else {
+        // console.log('⚠️ Pas de plannings trouvés');
         setSchedules([]);
       }
     } catch (error) {
@@ -109,7 +115,18 @@ const CollectionCalendar = () => {
       daySchedules = daySchedules.filter(schedule => schedule.wasteType === filter);
     }
     
+    if (zoneFilter !== 'all') {
+      daySchedules = daySchedules.filter(schedule => 
+        (schedule.zone?.name || 'Zone non spécifiée') === zoneFilter
+      );
+    }
+    
     return daySchedules;
+  };
+
+  const getUniqueZones = () => {
+    const zones = schedules.map(schedule => schedule.zone?.name || 'Zone non spécifiée');
+    return [...new Set(zones)].sort();
   };
 
   const getStatusColor = (status) => {
@@ -311,15 +328,23 @@ const CollectionCalendar = () => {
                           return (
                             <div
                               key={idx}
-                            className={`text-xs p-0.5 rounded border ${
+                            className={`text-xs p-1 rounded border ${
                               isCancelled 
                                 ? 'bg-orange-100 text-orange-800 border-orange-300' 
-                                : `bg-gray-100 text-gray-800 border-gray-300 ${isPast ? 'opacity-60' : ''}`
-                            } truncate font-medium`}
-                              title={`${schedule.wasteType} - ${schedule.timeSlot?.start || ''} - ${schedule.timeSlot?.end || ''}${isPast ? ' (Passé)' : ''}${isCancelled ? ' (Annulé)' : ''}`}
+                                : `bg-blue-100 text-blue-800 border-blue-300 ${isPast ? 'opacity-60' : ''}`
+                            } font-medium`}
+                              title={`Zone: ${schedule.zone?.name || 'N/A'} | Type: ${schedule.wasteType} | Heure: ${schedule.timeSlot?.start || ''} - ${schedule.timeSlot?.end || ''}${isPast ? ' (Passé)' : ''}${isCancelled ? ' (Annulé)' : ''}`}
                             >
-                              <span className="mr-1">{icon}</span>
-                            {schedule.timeSlot?.start || ''}-{schedule.timeSlot?.end || ''}
+                              <div className="flex items-center space-x-1">
+                                <MapPin className="h-2 w-2" />
+                                <span className="truncate">
+                                  {schedule.zone?.name || 'Zone'}
+                                </span>
+                              </div>
+                              <div className="flex items-center space-x-1 text-xs">
+                                <span>{icon}</span>
+                                <span>{schedule.timeSlot?.start || ''}-{schedule.timeSlot?.end || ''}</span>
+                              </div>
                             </div>
                           );
                         })}
@@ -359,20 +384,29 @@ const CollectionCalendar = () => {
                       <option key={type} value={type}>{getWasteTypeLabel(type)}</option>
                     ))}
                   </select>
+                  
+                  <select
+                    value={zoneFilter}
+                    onChange={(e) => setZoneFilter(e.target.value)}
+                    className="text-xs border border-gray-300 rounded px-2 py-1 bg-white text-gray-700 focus:border-gray-500 focus:outline-none"
+                  >
+                    <option value="all">Toutes les zones</option>
+                    {getUniqueZones().map(zone => (
+                      <option key={zone} value={zone}>{zone}</option>
+                    ))}
+                  </select>
                 </div>
               </div>
 
               <div className="space-y-2">
                 {getFilteredSchedules().map((schedule, index) => (
-                  <div key={index} className="bg-white rounded-lg p-3 shadow-md border-2 border-gray-300 hover:border-gray-400 transition-all duration-200">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center space-x-3">
+                  <div key={index} className="bg-white rounded-lg p-4 shadow-md border-2 border-gray-300 hover:border-blue-400 transition-all duration-200">
+                    {/* En-tête avec zone et statut */}
+                    <div className="flex items-center justify-between mb-3">
                         <div className="flex items-center space-x-2">
-                          <div className="w-8 h-8 bg-gray-500 rounded-lg flex items-center justify-center">
-                            <span className="text-sm">{getWasteTypeIcon(schedule.wasteType)}</span>
-                          </div>
-                          <h3 className="text-xs font-semibold text-gray-800">
-                                {schedule.wasteType}
+                        <MapPin className="h-4 w-4 text-blue-600" />
+                        <h3 className="text-sm font-bold text-blue-800">
+                          {schedule.zone?.name || schedule.zone || 'Zone non spécifiée'}
                               </h3>
                             </div>
                         <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-semibold ${getStatusColor(schedule.status)}`}>
@@ -380,44 +414,63 @@ const CollectionCalendar = () => {
                                 </span>
                       </div>
                       
-                      <div className="grid grid-cols-2 gap-1 text-xs text-gray-600">
-                        <div className="flex items-center">
-                          <Clock className="h-3 w-3 mr-1" />
-                          <span>{schedule.timeSlot?.start || ''}-{schedule.timeSlot?.end || ''}</span>
+                    {/* Détails du planning */}
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="flex items-center space-x-2">
+                        <div className="w-8 h-8 bg-gray-500 rounded-lg flex items-center justify-center">
+                          <span className="text-sm">{getWasteTypeIcon(schedule.wasteType)}</span>
                         </div>
-                        <div className="flex items-center">
-                          <MapPin className="h-3 w-3 mr-1" />
-                          <span className="truncate">{schedule.zone?.name || schedule.zone || 'N/A'}</span>
+                        <div>
+                          <p className="text-xs font-medium text-gray-800">
+                            {getWasteTypeLabel(schedule.wasteType)}
+                          </p>
+                          <p className="text-xs text-gray-600">
+                            Type de déchet
+                          </p>
+                        </div>
+                      </div>
+                      
+                      <div className="flex items-center space-x-2">
+                        <Clock className="h-4 w-4 text-gray-600" />
+                        <div>
+                          <p className="text-xs font-medium text-gray-800">
+                            {schedule.timeSlot?.start || ''} - {schedule.timeSlot?.end || ''}
+                          </p>
+                          <p className="text-xs text-gray-600">
+                            Heure de collecte
+                          </p>
+                        </div>
                               </div>
                             </div>
                             
-                            {/* Bouton de signalement pour les citoyens */}
-                            {(schedule.status === 'scheduled' && new Date(schedule.date) >= new Date()) || schedule.status === 'cancelled' ? (
+                    {/* Bouton de signalement pour les citoyens */}
+                    <div className="mt-3 pt-3 border-t border-gray-200">
+                      {(schedule.status === 'scheduled' && new Date(schedule.date) >= new Date()) || schedule.status === 'cancelled' ? (
                         <div className="flex items-center">
-                                <button
+                          <button
                             onClick={() => {
                               setSelectedSchedule(schedule);
                               setShowReportModal(true);
                             }}
-                            className={`text-xs px-1 py-0.5 rounded transition-colors flex items-center ${
+                            className={`text-xs px-2 py-1 rounded transition-colors flex items-center ${
                               schedule.status === 'cancelled' 
                                 ? 'bg-orange-100 text-orange-700 hover:bg-orange-200' 
                                 : 'bg-red-100 text-red-700 hover:bg-red-200'
                             }`}
                           >
                             <Flag className="h-3 w-3 mr-1" />
-                                  {schedule.status === 'cancelled' ? 'Signaler l\'annulation' : 'Signaler un problème'}
-                                </button>
-                              </div>
-                            ) : schedule.status === 'scheduled' && new Date(schedule.date) < new Date() ? (
-                        <div className="flex items-center">
-                                <span className="text-xs text-gray-500 italic">
-                                  Planning passé
-                                </span>
-                          </div>
-                            ) : null}
+                            {schedule.status === 'cancelled' ? 'Signaler l\'annulation' : 'Signaler un problème'}
+                          </button>
                         </div>
-                      </div>
+                      ) : schedule.status === 'scheduled' && new Date(schedule.date) < new Date() ? (
+                        <div className="flex items-center">
+                          <span className="text-xs text-gray-500 italic">
+                            Planning passé
+                          </span>
+                        </div>
+                      ) : null}
+                    </div>
+                  </div>
                     ))}
                   </div>
               </div>

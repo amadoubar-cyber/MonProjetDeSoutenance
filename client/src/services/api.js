@@ -5,6 +5,11 @@ const API_BASE_URL = process.env.NODE_ENV === 'production'
   ? 'https://gestion-dechets-api.onrender.com/api'
   : (process.env.REACT_APP_API_URL || 'http://localhost:5000/api');
 
+// URL de base pour les images
+export const IMAGES_BASE_URL = process.env.NODE_ENV === 'production' 
+  ? 'https://gestion-dechets-api.onrender.com'
+  : 'http://localhost:5000';
+
 const api = axios.create({
   baseURL: API_BASE_URL,
   headers: {
@@ -198,6 +203,12 @@ export const uploadArticleImages = async (files) => {
       'Content-Type': 'multipart/form-data',
     },
   });
+};
+
+// Fonction utilitaire pour construire l'URL d'une image
+export const getImageUrl = (filename) => {
+  if (!filename) return null;
+  return `${IMAGES_BASE_URL}/uploads/reports/${filename}`;
 };
 
 export default api;

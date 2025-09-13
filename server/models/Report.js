@@ -166,7 +166,10 @@ reportSchema.index({ priority: 1 });
 // Méthode virtuelle pour obtenir l'URL de la première image
 reportSchema.virtual('imageUrl').get(function() {
   if (this.images && this.images.length > 0) {
-    return `/uploads/reports/${this.images[0].filename}`;
+    const baseUrl = process.env.NODE_ENV === 'production' 
+      ? 'https://gestion-dechets-api.onrender.com'
+      : 'http://localhost:5000';
+    return `${baseUrl}/uploads/reports/${this.images[0].filename}`;
   }
   return null;
 });
