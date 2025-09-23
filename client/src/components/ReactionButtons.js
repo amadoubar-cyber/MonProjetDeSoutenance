@@ -2,12 +2,17 @@ import React, { useState, useEffect } from 'react';
 import { ThumbsUp, ThumbsDown, CheckCircle, AlertTriangle, Heart } from 'lucide-react';
 import { reactionsAPI } from '../services/api';
 import { useAuth } from '../contexts/AuthContext';
+import useNotification from '../hooks/useNotification';
+import Notification from './Notification';
 
 const ReactionButtons = ({ reportId, initialReactions = {}, onReactionChange }) => {
   const { user } = useAuth();
   const [reactions, setReactions] = useState(initialReactions);
   const [userReaction, setUserReaction] = useState(null);
   const [loading, setLoading] = useState(false);
+  
+  // Hook pour les notifications
+  const { notification, showSuccess, showError, hideNotification } = useNotification();
 
   useEffect(() => {
     if (reportId && reportId !== 'undefined' && reportId !== 'null') {
@@ -39,7 +44,7 @@ const ReactionButtons = ({ reportId, initialReactions = {}, onReactionChange }) 
 
   const handleReaction = async (type) => {
     if (!user) {
-      alert('Vous devez être connecté pour réagir');
+      showError('Vous devez être connecté pour réagir');
       return;
     }
 
@@ -65,7 +70,7 @@ const ReactionButtons = ({ reportId, initialReactions = {}, onReactionChange }) 
       }
     } catch (error) {
       console.error('Erreur lors de la réaction:', error);
-      alert('Erreur lors de l\'ajout de la réaction');
+      showError('Erreur lors de l\'ajout de la réaction');
     } finally {
       setLoading(false);
     }
@@ -108,6 +113,14 @@ const ReactionButtons = ({ reportId, initialReactions = {}, onReactionChange }) 
 
   return (
     <div className="flex flex-wrap gap-2">
+      {/* Composant de notification */}
+      <Notification
+        type={notification.type}
+        message={notification.message}
+        isVisible={notification.isVisible}
+        onClose={hideNotification}
+        duration={notification.duration}
+      />
       {reactionButtons.map(({ type, icon: Icon, label, color, activeColor, count }) => (
         <button
           key={type}

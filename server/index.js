@@ -35,7 +35,7 @@ app.use(helmet({
 
 // Middleware CORS - Configuration pour permettre l'accès aux images
 app.use(cors({
-  origin: ['http://localhost:3000', 'https://gestion-dechets-web.onrender.com'],
+  origin: ['http://localhost:3000', 'http://localhost:3001', 'https://gestion-dechets-web.onrender.com'],
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization']

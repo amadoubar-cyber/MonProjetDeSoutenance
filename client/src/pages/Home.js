@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import api from '../services/api';
+import ImageCarousel from '../components/ImageCarousel';
 // import LoadingSpinner from '../components/LoadingSpinner';
 import '../styles/animations.css';
 
@@ -44,56 +45,58 @@ const Home = () => {
     { label: 'Citoyens actifs', value: '2,567', icon: Users, color: 'text-secondary-500' }
   ];
 
+  // Configuration du carousel d'images
+  const carouselImages = [
+    {
+      src: '/images/a1.jpeg',
+      alt: 'Image 1 - Gestion des déchets',
+     
+    },
+    {
+      src: '/images/a2.jpeg',
+      
+    }
+  ];
+
 
 
   return (
     <div className="min-h-screen space-y-6 px-4 sm:px-6 lg:px-8">
-      {/* Hero Section - Bannière principale */}
-      <div className="relative bg-gradient-to-br from-gray-800 via-gray-700 to-gray-900 rounded-3xl overflow-hidden shadow-2xl">
-        <div className="absolute inset-0 bg-black/20"></div>
+      {/* Hero Section - Carousel d'images */}
+      <div className="relative h-96 md:h-[500px] rounded-3xl overflow-hidden shadow-2xl">
+        <ImageCarousel 
+          images={carouselImages}
+          autoPlay={true}
+          interval={5000}
+          className="w-full h-full"
+        />
         
-        {/* Image de fond environnementale */}
-        <div className="absolute inset-0">
-          <img 
-            src="https://images.unsplash.com/photo-1441974231531-c6227db76b6e?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2071&q=80" 
-            alt="Ville propre et environnement" 
-            className="w-full h-full object-cover opacity-30"
-          />
-          <div className="absolute inset-0 bg-gradient-to-br from-slate-700/85 via-slate-800/85 to-slate-900/85"></div>
-        </div>
-        
-        <div className="relative px-6 py-8 sm:px-8 sm:py-10 z-10">
-          <div className="max-w-4xl mx-auto text-center">
-                <div className="inline-flex items-center px-4 py-2 rounded-full bg-white/20 backdrop-blur-sm text-white text-sm font-medium mb-6 animate-fade-in-up font-body">
-              <Heart className="w-4 h-4 mr-2" />
-              Gestion des Déchets - Labé
-                </div>
-                
+        {/* Contenu par-dessus le carousel */}
+        <div className="absolute inset-0 bg-black/40 flex items-center justify-center z-10">
+          <div className="max-w-4xl mx-auto text-center px-6">
+           
+            
             <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-white mb-4 animate-fade-in-up delay-200 leading-tight font-heading">
               Ensemble, rendons notre ville plus propre !
-                </h1>
-                
-            <p className="text-lg text-white/90 mb-6 animate-fade-in-up delay-300 leading-relaxed max-w-2xl mx-auto font-body">
-              Participez activement à l'amélioration de la propreté de Labé. 
-              Signalez les problèmes, consultez la carte interactive et contribuez 
-              à un environnement plus sain pour tous.
-            </p>
+            </h1>
+            
+           
 
             <div className="flex flex-col sm:flex-row gap-3 justify-center animate-fade-in-up delay-400">
-                      <Link 
-                        to="/map" 
+              <Link 
+                to="/reports/create" 
                 className="inline-flex items-center justify-center px-8 py-4 border border-transparent text-lg font-semibold rounded-lg text-gray-800 bg-primary-500 hover:bg-primary-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 transition-all duration-300 hover:scale-105 hover:shadow-xl font-body w-full sm:w-auto"
-                      >
-                        <AlertTriangle className="w-6 h-6 mr-2" />
+              >
+                <AlertTriangle className="w-6 h-6 mr-2" />
                 Signaler un déchet
-                      </Link>
-                      <Link 
-                        to="/map" 
+              </Link>
+              <Link 
+                to="/map" 
                 className="inline-flex items-center justify-center px-8 py-4 border-2 border-white text-lg font-semibold rounded-lg text-white bg-transparent hover:bg-white hover:text-gray-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-white transition-all duration-300 hover:scale-105 font-body w-full sm:w-auto"
-                      >
-                        <Map className="w-6 h-6 mr-2" />
-                        Voir la carte
-                      </Link>
+              >
+                <Map className="w-6 h-6 mr-2" />
+                Voir la carte
+              </Link>
             </div>
           </div>
         </div>

@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Démonstration Effets Hover Navbar</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .demo-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .demo-section {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        
+        .demo-title {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            font-weight: bold;
+        }
+        
+        .demo-subtitle {
+            color: #666;
+            text-align: center;
+            margin-bottom: 40px;
+            font-size: 1.2em;
+        }
+        
+        .button-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .button-demo {
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            transition: all 0.3s ease;
+        }
+        
+        .button-demo:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+        
+        .button-label {
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #333;
+        }
+        
+        .button-description {
+            font-size: 0.9em;
+            color: #666;
+            margin-bottom: 15px;
+        }
+        
+        /* Styles des boutons de démonstration */
+        .nav-btn {
+            display: inline-flex;
+            align-items: center;
+            padding: 12px 20px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        
+        .nav-btn:hover {
+            transform: scale(1.05);
+        }
+        
+        /* Boutons de navigation */
+        .nav-btn-nav {
+            background: transparent;
+            color: #10b981;
+            border: 2px solid transparent;
+        }
+        
+        .nav-btn-nav:hover {
+            background: linear-gradient(to right, #10b981, #059669);
+            color: white;
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.25);
+        }
+        
+        /* Bouton Signaler */
+        .nav-btn-signaler {
+            background: linear-gradient(to right, #3b82f6, #2563eb);
+            color: white;
+            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.25);
+        }
+        
+        .nav-btn-signaler:hover {
+            background: linear-gradient(to right, #2563eb, #1d4ed8);
+            box-shadow: 0 6px 20px rgba(59, 130, 246, 0.35);
+        }
+        
+        /* Bouton Notification */
+        .nav-btn-notif {
+            background: transparent;
+            color: #10b981;
+            border: 2px solid transparent;
+            position: relative;
+        }
+        
+        .nav-btn-notif:hover {
+            background: linear-gradient(to right, #10b981, #059669);
+            color: white;
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.25);
+        }
+        
+        .notification-badge {
+            position: absolute;
+            top: -2px;
+            right: -2px;
+            width: 12px;
+            height: 12px;
+            background: #ef4444;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        /* Bouton Connexion */
+        .nav-btn-login {
+            background: transparent;
+            color: #10b981;
+            border: 2px solid transparent;
+        }
+        
+        .nav-btn-login:hover {
+            background: linear-gradient(to right, #10b981, #059669);
+            color: white;
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.25);
+        }
+        
+        /* Bouton Inscription */
+        .nav-btn-register {
+            background: linear-gradient(to right, #f59e0b, #d97706);
+            color: white;
+            box-shadow: 0 4px 15px rgba(245, 158, 11, 0.25);
+        }
+        
+        .nav-btn-register:hover {
+            background: linear-gradient(to right, #d97706, #b45309);
+            box-shadow: 0 6px 20px rgba(245, 158, 11, 0.35);
+        }
+        
+        /* Logo */
+        .logo-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(to right, #8b5cf6, #7c3aed);
+            color: white;
+            border-radius: 8px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(139, 92, 246, 0.25);
+        }
+        
+        .logo-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 20px rgba(139, 92, 246, 0.35);
+        }
+        
+        /* Barre de recherche */
+        .search-input {
+            padding: 10px 15px;
+            border: 2px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            background: white;
+        }
+        
+        .search-input:hover {
+            border-color: #8b5cf6;
+            box-shadow: 0 4px 15px rgba(139, 92, 246, 0.25);
+        }
+        
+        .search-input:focus {
+            outline: none;
+            border-color: #8b5cf6;
+            box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.1);
+        }
+        
+        .instructions {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .instructions h3 {
+            margin-top: 0;
+            font-size: 1.5em;
+        }
+        
+        .instructions p {
+            margin-bottom: 0;
+            font-size: 1.1em;
+        }
+    </style>
+</head>
+<body>
+    <div class="demo-container">
+        <div class="demo-section">
+            <h1 class="demo-title">🎨 Démonstration Effets Hover Navbar</h1>
+            <p class="demo-subtitle">Survolez les boutons ci-dessous pour voir les effets de couleur et d'animation</p>
+            
+            <div class="instructions">
+                <h3>✨ Instructions</h3>
+                <p>Survolez chaque bouton avec votre souris pour voir les effets de couleur, gradient et animation !</p>
+            </div>
+            
+            <div class="button-grid">
+                <!-- Boutons de navigation -->
+                <div class="button-demo">
+                    <div class="button-label">🏠 Navigation</div>
+                    <div class="button-description">Boutons de navigation avec gradient vert</div>
+                    <a href="#" class="nav-btn nav-btn-nav">Accueil</a>
+                </div>
+                
+                <!-- Bouton Signaler -->
+                <div class="button-demo">
+                    <div class="button-label">📤 Signaler</div>
+                    <div class="button-description">Bouton principal avec gradient bleu</div>
+                    <a href="#" class="nav-btn nav-btn-signaler">Signaler</a>
+                </div>
+                
+                <!-- Bouton Notification -->
+                <div class="button-demo">
+                    <div class="button-label">🔔 Notification</div>
+                    <div class="button-description">Bouton avec badge animé</div>
+                    <button class="nav-btn nav-btn-notif">
+                        🔔
+                        <span class="notification-badge"></span>
+                    </button>
+                </div>
+                
+                <!-- Bouton Connexion -->
+                <div class="button-demo">
+                    <div class="button-label">🔑 Connexion</div>
+                    <div class="button-description">Bouton avec effet hover vert</div>
+                    <a href="#" class="nav-btn nav-btn-login">Connexion</a>
+                </div>
+                
+                <!-- Bouton Inscription -->
+                <div class="button-demo">
+                    <div class="button-label">📝 Inscription</div>
+                    <div class="button-description">Bouton avec gradient orange</div>
+                    <a href="#" class="nav-btn nav-btn-register">S'inscrire</a>
+                </div>
+                
+                <!-- Logo -->
+                <div class="button-demo">
+                    <div class="button-label">🎯 Logo</div>
+                    <div class="button-description">Logo avec effet hover</div>
+                    <div class="logo-btn">GD</div>
+                </div>
+                
+                <!-- Barre de recherche -->
+                <div class="button-demo">
+                    <div class="button-label">🔍 Recherche</div>
+                    <div class="button-description">Champ avec effet hover</div>
+                    <input type="text" class="search-input" placeholder="Rechercher..." style="width: 100%;">
+                </div>
+            </div>
+            
+            <div class="instructions">
+                <h3>🎯 Effets Appliqués</h3>
+                <p>
+                    ✅ <strong>Gradients colorés</strong> - Chaque bouton a sa propre couleur<br>
+                    ✅ <strong>Ombres colorées</strong> - Ombres qui correspondent aux couleurs<br>
+                    ✅ <strong>Animations scale</strong> - Effet de zoom subtil au hover<br>
+                    ✅ <strong>Transitions fluides</strong> - Animations de 300ms<br>
+                    ✅ <strong>Feedback visuel</strong> - Changement de couleur immédiat
+                </p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

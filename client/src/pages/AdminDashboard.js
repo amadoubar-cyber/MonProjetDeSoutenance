@@ -12,6 +12,7 @@ import {
 import api from '../services/api';
 import useNotification from '../hooks/useNotification';
 import Notification from '../components/Notification';
+import toast from 'react-hot-toast';
 
 const AdminDashboard = () => {
   const [stats, setStats] = useState(null);
@@ -100,6 +101,51 @@ const AdminDashboard = () => {
       console.error('Erreur lors du marquage:', error);
       showError('Erreur lors du marquage du déchet');
     }
+  };
+
+  const handleDeleteReport = async (reportId) => {
+    toast((t) => (
+      <div className="flex flex-col items-center p-6 bg-white rounded-lg shadow-xl border border-gray-200 max-w-md">
+        <div className="flex items-center justify-center w-12 h-12 mx-auto mb-4 bg-red-100 rounded-full">
+          <svg className="w-6 h-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z" />
+          </svg>
+        </div>
+        <h3 className="text-lg font-semibold text-gray-900 mb-2">Confirmation de suppression</h3>
+        <p className="text-sm text-gray-600 text-center mb-6">
+          Êtes-vous sûr de vouloir supprimer définitivement ce signalement ? 
+          <br />
+          <span className="font-medium text-red-600">Cette action est irréversible.</span>
+        </p>
+        <div className="flex space-x-3 w-full">
+          <button
+            className="flex-1 px-4 py-2 bg-red-600 text-white rounded-md hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-opacity-50 transition-colors duration-200 font-medium"
+            onClick={async () => {
+              toast.dismiss(t.id);
+              try {
+                await api.delete(`/reports/${reportId}`);
+                showSuccess('Signalement supprimé avec succès');
+                loadDashboardData();
+              } catch (error) {
+                console.error('Erreur lors de la suppression:', error);
+                showError('Erreur lors de la suppression du signalement');
+              }
+            }}
+          >
+            Oui, supprimer
+          </button>
+          <button
+            className="flex-1 px-4 py-2 bg-gray-300 text-gray-800 rounded-md hover:bg-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-opacity-50 transition-colors duration-200 font-medium"
+            onClick={() => toast.dismiss(t.id)}
+          >
+            Annuler
+          </button>
+        </div>
+      </div>
+    ), {
+      duration: Infinity,
+      id: 'delete-confirmation-admin',
+    });
   };
 
   const [statusModal, setStatusModal] = useState({
@@ -584,6 +630,14 @@ const AdminDashboard = () => {
                             ✗ Rejeté
                           </span>
                         )}
+                        {/* Bouton de suppression pour tous les statuts */}
+                        <button
+                          onClick={() => handleDeleteReport(report._id)}
+                          className="text-red-600 hover:text-red-900 text-xs ml-2"
+                          title="Supprimer définitivement"
+                        >
+                          🗑️ Supprimer
+                        </button>
                       </div>
                     </td>
                   </tr>

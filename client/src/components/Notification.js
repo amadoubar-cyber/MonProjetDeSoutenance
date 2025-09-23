@@ -47,6 +47,8 @@ const Notification = ({
         ${show ? 'translate-x-0 opacity-100' : 'translate-x-full opacity-0'}
         ${colors[type]}
         border rounded-lg shadow-lg p-4 flex items-start space-x-3
+        hover:shadow-xl hover:scale-105
+        ${show ? 'animate-slide-in-right' : 'animate-slide-out-right'}
       `}>
         <div className="flex-shrink-0">
           {icons[type]}

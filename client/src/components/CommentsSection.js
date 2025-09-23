@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { MessageCircle, Send, User, Clock, Edit3, Trash2 } from 'lucide-react';
 import { commentsAPI } from '../services/api';
 import { useAuth } from '../contexts/AuthContext';
+import useNotification from '../hooks/useNotification';
+import Notification from './Notification';
 
 const CommentsSection = ({ reportId, onCommentChange }) => {
   const { user } = useAuth();
@@ -9,6 +11,9 @@ const CommentsSection = ({ reportId, onCommentChange }) => {
   const [newComment, setNewComment] = useState('');
   const [loading, setLoading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  
+  // Hook pour les notifications
+  const { notification, showSuccess, showError, hideNotification } = useNotification();
 
   useEffect(() => {
     if (reportId && reportId !== 'undefined' && reportId !== 'null') {
@@ -18,8 +23,16 @@ const CommentsSection = ({ reportId, onCommentChange }) => {
 
   // Vérifier que l'ID est valide
   if (!reportId || reportId === 'undefined' || reportId === 'null') {
-    return (
-      <div className="bg-white rounded-lg border border-gray-200 p-6">
+  return (
+    <div className="bg-white rounded-lg border border-gray-200 p-6">
+      {/* Composant de notification */}
+      <Notification
+        type={notification.type}
+        message={notification.message}
+        isVisible={notification.isVisible}
+        onClose={hideNotification}
+        duration={notification.duration}
+      />
         <h2 className="text-lg font-semibold text-gray-900 mb-4">Commentaires</h2>
         <p className="text-gray-500">ID de signalement invalide</p>
       </div>
@@ -41,7 +54,7 @@ const CommentsSection = ({ reportId, onCommentChange }) => {
   const handleSubmitComment = async (e) => {
     e.preventDefault();
     if (!user) {
-      alert('Vous devez être connecté pour commenter');
+      showError('Vous devez être connecté pour commenter');
       return;
     }
 
@@ -58,7 +71,7 @@ const CommentsSection = ({ reportId, onCommentChange }) => {
       }
     } catch (error) {
       console.error('Erreur lors de l\'ajout du commentaire:', error);
-      alert('Erreur lors de l\'ajout du commentaire');
+      showError('Erreur lors de l\'ajout du commentaire');
     } finally {
       setSubmitting(false);
     }

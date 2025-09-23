@@ -2,10 +2,18 @@ import React, { useState, useEffect } from 'react';
 import { MapPin, Clock, AlertTriangle, Eye, Link as LinkIcon } from 'lucide-react';
 import { getReports } from '../services/api';
 import { duplicatesAPI } from '../services/api';
+import useNotification from '../hooks/useNotification';
+import useConfirm from '../hooks/useConfirm';
+import Notification from './Notification';
+import ConfirmDialog from './ConfirmDialog';
 
 const SimilarReports = ({ currentReport, onMarkAsDuplicate }) => {
   const [similarReports, setSimilarReports] = useState([]);
   const [loading, setLoading] = useState(false);
+  
+  // Hooks pour les notifications et confirmations
+  const { notification, showSuccess, showError, hideNotification } = useNotification();
+  const { confirmDialog, showConfirm, hideConfirm } = useConfirm();
 
   useEffect(() => {
     if (currentReport && currentReport._id && currentReport._id !== 'undefined' && currentReport._id !== 'null') {
@@ -64,16 +72,24 @@ const SimilarReports = ({ currentReport, onMarkAsDuplicate }) => {
   };
 
   const handleMarkAsDuplicate = async (originalReportId) => {
-    if (window.confirm('Êtes-vous sûr de vouloir marquer ce signalement comme doublon ?')) {
+    const confirmed = await showConfirm({
+      title: 'Marquer comme doublon',
+      message: 'Êtes-vous sûr de vouloir marquer ce signalement comme doublon ?',
+      type: 'warning',
+      confirmText: 'Marquer comme doublon',
+      cancelText: 'Annuler'
+    });
+    
+    if (confirmed) {
       try {
         await duplicatesAPI.markAsDuplicate(currentReport._id, originalReportId);
-        alert('Signalement marqué comme doublon avec succès');
+        showSuccess('Signalement marqué comme doublon avec succès');
         if (onMarkAsDuplicate) {
           onMarkAsDuplicate();
         }
       } catch (error) {
         console.error('Erreur lors du marquage comme doublon:', error);
-        alert('Erreur lors du marquage comme doublon');
+        showError('Erreur lors du marquage comme doublon');
       }
     }
   };
@@ -133,6 +149,26 @@ const SimilarReports = ({ currentReport, onMarkAsDuplicate }) => {
 
   return (
     <div className="bg-white rounded-lg border border-gray-200 p-4">
+      {/* Composant de notification */}
+      <Notification
+        type={notification.type}
+        message={notification.message}
+        isVisible={notification.isVisible}
+        onClose={hideNotification}
+        duration={notification.duration}
+      />
+      
+      {/* Composant de confirmation */}
+      <ConfirmDialog
+        isVisible={confirmDialog.isVisible}
+        title={confirmDialog.title}
+        message={confirmDialog.message}
+        onConfirm={confirmDialog.onConfirm}
+        onCancel={confirmDialog.onCancel}
+        confirmText={confirmDialog.confirmText}
+        cancelText={confirmDialog.cancelText}
+        type={confirmDialog.type}
+      />
       <div className="flex items-center space-x-2 mb-4">
         <AlertTriangle className="h-5 w-5 text-orange-600" />
         <h3 className="text-lg font-semibold text-gray-900">

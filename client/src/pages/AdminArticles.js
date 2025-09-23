@@ -4,6 +4,10 @@ import api from '../services/api';
 import { Plus, Edit, Trash2 } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import { fr } from 'date-fns/locale';
+import useNotification from '../hooks/useNotification';
+import useConfirm from '../hooks/useConfirm';
+import Notification from '../components/Notification';
+import ConfirmDialog from '../components/ConfirmDialog';
 
 const AdminArticles = () => {
   const { user } = useAuth();
@@ -21,6 +25,10 @@ const AdminArticles = () => {
     featuredImage: null,
     images: []
   });
+  
+  // Hooks pour les notifications et confirmations
+  const { notification, showSuccess, showError, hideNotification } = useNotification();
+  const { confirmDialog, showConfirm, hideConfirm } = useConfirm();
 
   const categories = [
     { value: 'tri_selectif', label: 'Tri sélectif' },
@@ -123,9 +131,9 @@ const AdminArticles = () => {
       // Gestion des erreurs de validation
       if (error.response?.data?.errors) {
         const errorMessages = error.response.data.errors.map(err => err.msg).join('\n');
-        alert(`Erreurs de validation:\n${errorMessages}`);
+        showError(`Erreurs de validation:\n${errorMessages}`);
       } else {
-        alert(`Erreur lors de la sauvegarde: ${error.response?.data?.message || error.message}`);
+        showError(`Erreur lors de la sauvegarde: ${error.response?.data?.message || error.message}`);
       }
     }
   };
@@ -146,9 +154,18 @@ const AdminArticles = () => {
   };
 
   const handleDelete = async (articleId) => {
-    if (window.confirm('Êtes-vous sûr de vouloir supprimer cet article ?')) {
+    const confirmed = await showConfirm({
+      title: 'Supprimer l\'article',
+      message: 'Êtes-vous sûr de vouloir supprimer cet article ? Cette action est irréversible.',
+      type: 'danger',
+      confirmText: 'Supprimer',
+      cancelText: 'Annuler'
+    });
+    
+    if (confirmed) {
       try {
         await api.delete(`/articles/${articleId}`);
+        showSuccess('Article supprimé avec succès !');
         loadArticles();
       } catch (error) {
         console.error('Erreur lors de la suppression:', error);
@@ -184,6 +201,26 @@ const AdminArticles = () => {
 
   return (
     <div className="min-h-screen bg-gray-50 py-8">
+      {/* Composant de notification */}
+      <Notification
+        type={notification.type}
+        message={notification.message}
+        isVisible={notification.isVisible}
+        onClose={hideNotification}
+        duration={notification.duration}
+      />
+      
+      {/* Composant de confirmation */}
+      <ConfirmDialog
+        isVisible={confirmDialog.isVisible}
+        title={confirmDialog.title}
+        message={confirmDialog.message}
+        onConfirm={confirmDialog.onConfirm}
+        onCancel={confirmDialog.onCancel}
+        confirmText={confirmDialog.confirmText}
+        cancelText={confirmDialog.cancelText}
+        type={confirmDialog.type}
+      />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <div className="mb-8">

@@ -33,14 +33,14 @@ const Navbar = ({ onMenuClick, showMenu = false }) => {
   return (
     <nav className="bg-green-800 shadow-lg border-b border-green-700 sticky top-0 z-40">
       <div className="max-w-7xl mx-auto px-2 sm:px-4 lg:px-8">
-        <div className="flex justify-between h-14 sm:h-16">
+        <div className="flex justify-between h-16 sm:h-18">
           {/* Logo et navigation principale */}
           <div className="flex items-center">
             {/* Bouton menu - visible pour tous les utilisateurs connectés */}
             {isAuthenticated && (
               <button
                 onClick={onMenuClick}
-                className="p-2 rounded-md text-white hover:text-gray-200 hover:bg-green-700"
+                className="p-3 rounded-lg text-white hover:text-gray-200 hover:bg-gradient-to-r hover:from-green-500 hover:to-green-600 transition-all duration-300 hover:scale-105 shadow-sm hover:shadow-md hover:shadow-green-500/25"
               >
                 <Menu className="h-6 w-6" />
               </button>
@@ -48,62 +48,62 @@ const Navbar = ({ onMenuClick, showMenu = false }) => {
 
 
             {/* Logo */}
-            <Link to="/" className="flex items-center ml-2">
+            <Link to="/" className="flex items-center ml-2 hover:scale-105 transition-transform duration-300">
               <div className="flex-shrink-0 flex items-center">
-                <div className="h-8 w-8 bg-primary-500 rounded-lg flex items-center justify-center">
+                <div className="h-8 w-8 bg-gradient-to-r from-primary-500 to-primary-600 rounded-lg flex items-center justify-center shadow-lg hover:shadow-xl hover:shadow-primary-500/25 transition-all duration-300">
                   <span className="text-white font-bold text-sm font-heading">GD</span>
                 </div>
               </div>
             </Link>
 
             {/* Navigation desktop */}
-            <div className="hidden md:ml-4 md:flex md:space-x-2 lg:space-x-3">
+            <div className="hidden md:ml-4 md:flex md:space-x-1 lg:space-x-2">
               <Link
                 to="/"
-                className={`inline-flex items-center px-3 py-2 border-b-2 text-base font-medium font-body transition-colors duration-200 ${
+                className={`inline-flex items-center px-4 py-3 border-b-2 text-base font-medium font-body transition-all duration-300 hover:scale-105 rounded-lg ${
                   isActive('/') 
-                    ? 'border-white text-white' 
-                    : 'border-transparent text-green-100 hover:border-green-200 hover:text-white'
+                    ? 'border-white text-white bg-gradient-to-r from-green-600 to-green-700 shadow-lg' 
+                    : 'border-transparent text-green-100 hover:border-green-300 hover:text-white hover:bg-gradient-to-r hover:from-green-500 hover:to-green-600 hover:shadow-md hover:shadow-green-500/25'
                 }`}
               >
                 Accueil
               </Link>
               <Link
                 to="/reports"
-                className={`inline-flex items-center px-3 py-2 border-b-2 text-base font-medium font-body transition-colors duration-200 ${
+                className={`inline-flex items-center px-4 py-3 border-b-2 text-base font-medium font-body transition-all duration-300 hover:scale-105 rounded-lg ${
                   isActive('/reports') 
-                    ? 'border-white text-white' 
-                    : 'border-transparent text-green-100 hover:border-green-200 hover:text-white'
+                    ? 'border-white text-white bg-gradient-to-r from-green-600 to-green-700 shadow-lg' 
+                    : 'border-transparent text-green-100 hover:border-green-300 hover:text-white hover:bg-gradient-to-r hover:from-green-500 hover:to-green-600 hover:shadow-md hover:shadow-green-500/25'
                 }`}
               >
                 Signalements
               </Link>
               <Link
                 to="/map"
-                className={`inline-flex items-center px-3 py-2 border-b-2 text-base font-medium font-body transition-colors duration-200 ${
+                className={`inline-flex items-center px-4 py-3 border-b-2 text-base font-medium font-body transition-all duration-300 hover:scale-105 rounded-lg ${
                   isActive('/map') 
-                    ? 'border-white text-white' 
-                    : 'border-transparent text-green-100 hover:border-green-200 hover:text-white'
+                    ? 'border-white text-white bg-gradient-to-r from-green-600 to-green-700 shadow-lg' 
+                    : 'border-transparent text-green-100 hover:border-green-300 hover:text-white hover:bg-gradient-to-r hover:from-green-500 hover:to-green-600 hover:shadow-md hover:shadow-green-500/25'
                 }`}
               >
                 Carte
               </Link>
               <Link
                 to="/calendar"
-                className={`inline-flex items-center px-3 py-2 border-b-2 text-base font-medium font-body transition-colors duration-200 ${
+                className={`inline-flex items-center px-4 py-3 border-b-2 text-base font-medium font-body transition-all duration-300 hover:scale-105 rounded-lg ${
                   isActive('/calendar') 
-                    ? 'border-white text-white' 
-                    : 'border-transparent text-green-100 hover:border-green-200 hover:text-white'
+                    ? 'border-white text-white bg-gradient-to-r from-green-600 to-green-700 shadow-lg' 
+                    : 'border-transparent text-green-100 hover:border-green-300 hover:text-white hover:bg-gradient-to-r hover:from-green-500 hover:to-green-600 hover:shadow-md hover:shadow-green-500/25'
                 }`}
               >
                 Planning
               </Link>
               <Link
                 to="/articles"
-                className={`inline-flex items-center px-3 py-2 border-b-2 text-base font-medium font-body transition-colors duration-200 ${
+                className={`inline-flex items-center px-4 py-3 border-b-2 text-base font-medium font-body transition-all duration-300 hover:scale-105 rounded-lg ${
                   isActive('/articles') 
-                    ? 'border-white text-white' 
-                    : 'border-transparent text-green-100 hover:border-green-200 hover:text-white'
+                    ? 'border-white text-white bg-gradient-to-r from-green-600 to-green-700 shadow-lg' 
+                    : 'border-transparent text-green-100 hover:border-green-300 hover:text-white hover:bg-gradient-to-r hover:from-green-500 hover:to-green-600 hover:shadow-md hover:shadow-green-500/25'
                 }`}
               >
                 Articles
@@ -117,14 +117,14 @@ const Navbar = ({ onMenuClick, showMenu = false }) => {
             <form onSubmit={handleSearch} className="hidden lg:block">
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                  <Search className="h-4 w-4 text-gray-400" />
+                  <Search className="h-5 w-5 text-gray-400" />
                 </div>
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Rechercher..."
-                  className="block w-40 pl-9 pr-3 py-1.5 border border-gray-300 rounded-lg leading-5 bg-white placeholder-gray-500 focus:outline-none focus:placeholder-gray-400 focus:ring-2 focus:ring-primary-500 focus:border-primary-500 text-sm font-body"
+                  className="block w-44 pl-10 pr-3 py-2 border border-gray-300 rounded-lg leading-5 bg-white placeholder-gray-500 focus:outline-none focus:placeholder-gray-400 focus:ring-2 focus:ring-primary-500 focus:border-primary-500 text-base font-body transition-all duration-300 hover:border-primary-400 hover:shadow-md hover:shadow-primary-500/25 focus:shadow-lg focus:shadow-primary-500/25"
                 />
               </div>
             </form>
@@ -133,18 +133,18 @@ const Navbar = ({ onMenuClick, showMenu = false }) => {
             {isAuthenticated && (
               <Link
                 to="/reports/create"
-                className="inline-flex items-center px-3 py-1.5 border border-transparent text-sm font-medium rounded-lg text-white bg-primary-500 hover:bg-primary-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 transition-colors duration-200 font-body"
+                className="inline-flex items-center px-4 py-2.5 border border-transparent text-base font-medium rounded-lg text-white bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-all duration-300 font-body hover:scale-105 shadow-lg hover:shadow-xl hover:shadow-blue-500/25"
               >
-                <Plus className="h-4 w-4 mr-1" />
+                <Plus className="h-5 w-5 mr-2" />
                 Signaler
               </Link>
             )}
 
             {/* Notifications */}
             {isAuthenticated && (
-              <button className="p-2 text-green-100 hover:text-white relative">
+              <button className="p-3 text-green-100 hover:text-white relative hover:bg-gradient-to-r hover:from-green-500 hover:to-green-600 rounded-lg transition-all duration-300 hover:scale-105 shadow-sm hover:shadow-md hover:shadow-green-500/25">
                 <Bell className="h-6 w-6" />
-                <span className="absolute top-0 right-0 block h-2 w-2 rounded-full bg-accent-500 ring-2 ring-green-800"></span>
+                <span className="absolute top-1 right-1 block h-2.5 w-2.5 rounded-full bg-red-500 ring-2 ring-green-800 animate-pulse"></span>
               </button>
             )}
 
@@ -153,12 +153,12 @@ const Navbar = ({ onMenuClick, showMenu = false }) => {
               <div className="relative">
                 <button
                   onClick={() => setIsProfileOpen(!isProfileOpen)}
-                  className="flex items-center text-sm rounded-full focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                  className="flex items-center text-base rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 hover:bg-gradient-to-r hover:from-green-500 hover:to-green-600 transition-all duration-300 hover:scale-105 shadow-sm hover:shadow-md hover:shadow-green-500/25"
                 >
-                  <div className="h-8 w-8 rounded-full bg-primary-100 flex items-center justify-center">
+                  <div className="h-9 w-9 rounded-full bg-primary-100 flex items-center justify-center">
                     <User className="h-5 w-5 text-primary-600" />
                   </div>
-                  <span className="ml-2 text-white font-medium hidden sm:block font-body">
+                  <span className="ml-3 text-white font-medium hidden sm:block font-body">
                     {user?.firstName} {user?.lastName}
                   </span>
                 </button>
@@ -197,16 +197,16 @@ const Navbar = ({ onMenuClick, showMenu = false }) => {
                 )}
               </div>
             ) : (
-              <div className="flex items-center space-x-2">
+              <div className="flex items-center space-x-3">
                 <Link
                   to="/login"
-                  className="text-green-100 hover:text-white px-3 py-2 rounded-lg text-sm font-medium whitespace-nowrap font-body transition-colors duration-200"
+                  className="text-green-100 hover:text-white px-4 py-2.5 rounded-lg text-base font-medium whitespace-nowrap font-body transition-all duration-300 hover:bg-gradient-to-r hover:from-green-500 hover:to-green-600 hover:scale-105 shadow-sm hover:shadow-md hover:shadow-green-500/25"
                 >
                   Connexion
                 </Link>
                 <Link
                   to="/register"
-                  className="inline-flex items-center px-4 py-2 border border-transparent text-sm leading-4 font-medium rounded-lg text-white bg-secondary-500 hover:bg-secondary-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-secondary-500 whitespace-nowrap font-body transition-colors duration-200"
+                  className="inline-flex items-center px-5 py-2.5 border border-transparent text-base leading-5 font-medium rounded-lg text-white bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-orange-500 whitespace-nowrap font-body transition-all duration-300 hover:scale-105 shadow-lg hover:shadow-xl hover:shadow-orange-500/25"
                 >
                   S'inscrire
                 </Link>

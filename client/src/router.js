@@ -22,6 +22,7 @@ import TestPage from './pages/TestPage';
 import TestRegister from './pages/TestRegister';
 import ForgotPassword from './pages/ForgotPassword';
 import ResetPassword from './pages/ResetPassword';
+import DynamicDemo from './pages/DynamicDemo';
 import NotFound from './pages/NotFound';
 
 export const router = createBrowserRouter([
@@ -146,6 +147,10 @@ export const router = createBrowserRouter([
   {
     path: "/test-planning",
     element: <TestPlanning />
+  },
+  {
+    path: "/dynamic-demo",
+    element: <DynamicDemo />
   },
   {
     path: "*",

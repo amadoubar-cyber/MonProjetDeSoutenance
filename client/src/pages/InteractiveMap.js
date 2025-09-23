@@ -6,6 +6,8 @@ import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import { getReports } from '../services/api';
 import LoadingSpinner from '../components/LoadingSpinner';
+import useNotification from '../hooks/useNotification';
+import Notification from '../components/Notification';
 
 
 
@@ -39,6 +41,11 @@ const InteractiveMap = () => {
   const [filter, setFilter] = useState('all');
   const [showReportForm, setShowReportForm] = useState(false);
   const [clickedLocation, setClickedLocation] = useState(null);
+  const [locationDetails, setLocationDetails] = useState(null);
+  const [loadingLocation, setLoadingLocation] = useState(false);
+  
+  // Hook pour les notifications
+  const { notification, showSuccess, showError, hideNotification } = useNotification();
 
   useEffect(() => {
     loadReports();
@@ -96,8 +103,67 @@ const InteractiveMap = () => {
     }
   };
 
-  const handleMapClick = (latlng) => {
+  // Fonction pour obtenir l'adresse à partir des coordonnées (géocodage inverse)
+  const getAddressFromCoordinates = async (lat, lng) => {
+    setLoadingLocation(true);
+    try {
+      // Utiliser l'API de géocodage inverse d'OpenStreetMap (Nominatim)
+      const response = await fetch(
+        `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&zoom=18&addressdetails=1`
+      );
+      const data = await response.json();
+      
+      if (data && data.display_name) {
+        // Extraire les informations utiles de l'adresse
+        const address = data.display_name;
+        const components = data.address || {};
+        
+        return {
+          fullAddress: address,
+          street: components.road || components.pedestrian || '',
+          neighborhood: components.neighbourhood || components.suburb || '',
+          city: components.city || components.town || components.village || 'Labé',
+          region: components.state || components.region || 'Guinée',
+          country: components.country || 'Guinée',
+          postalCode: components.postcode || '',
+          formatted: `${components.road || ''}, ${components.city || components.town || 'Labé'}, ${components.country || 'Guinée'}`
+        };
+      }
+      
+      return {
+        fullAddress: `${lat.toFixed(6)}, ${lng.toFixed(6)}`,
+        street: '',
+        neighborhood: '',
+        city: 'Labé',
+        region: 'Guinée',
+        country: 'Guinée',
+        postalCode: '',
+        formatted: `Labé, Guinée (${lat.toFixed(6)}, ${lng.toFixed(6)})`
+      };
+    } catch (error) {
+      console.error('Erreur lors du géocodage inverse:', error);
+      return {
+        fullAddress: `${lat.toFixed(6)}, ${lng.toFixed(6)}`,
+        street: '',
+        neighborhood: '',
+        city: 'Labé',
+        region: 'Guinée',
+        country: 'Guinée',
+        postalCode: '',
+        formatted: `Labé, Guinée (${lat.toFixed(6)}, ${lng.toFixed(6)})`
+      };
+    } finally {
+      setLoadingLocation(false);
+    }
+  };
+
+  const handleMapClick = async (latlng) => {
     setClickedLocation(latlng);
+    
+    // Obtenir les détails de l'adresse
+    const details = await getAddressFromCoordinates(latlng.lat, latlng.lng);
+    setLocationDetails(details);
+    
     setShowReportForm(true);
   };
 
@@ -132,6 +198,14 @@ const InteractiveMap = () => {
 
   return (
     <div className="min-h-screen bg-gray-50 px-2 sm:px-4 py-4">
+      {/* Composant de notification */}
+      <Notification
+        type={notification.type}
+        message={notification.message}
+        isVisible={notification.isVisible}
+        onClose={hideNotification}
+        duration={notification.duration}
+      />
       <div className="bg-white shadow-sm border-b">
         <div className="max-w-4xl mx-auto px-2 sm:px-4 lg:px-8">
           <div className="py-3 sm:py-4">
@@ -306,156 +380,185 @@ const InteractiveMap = () => {
         </div>
       </div>
 
-      {/* Modal de signalement rapide */}
+      {/* Modal d'informations de localisation */}
       {showReportForm && clickedLocation && (
         <div 
           className="fixed inset-0 bg-black bg-opacity-50 flex items-start justify-center z-[9999] p-4 pt-16"
           onClick={() => {
             setShowReportForm(false);
             setClickedLocation(null);
+            setLocationDetails(null);
           }}
         >
           <div 
-            className="bg-white rounded-lg p-6 max-w-md w-full shadow-2xl transform transition-all relative max-h-[80vh] overflow-y-auto"
+            className="bg-white rounded-lg p-6 max-w-lg w-full shadow-2xl transform transition-all relative max-h-[80vh] overflow-y-auto animate-zoom-in"
             onClick={(e) => e.stopPropagation()}
           >
             <button
               onClick={() => {
                 setShowReportForm(false);
                 setClickedLocation(null);
+                setLocationDetails(null);
               }}
-              className="absolute top-3 right-3 bg-gray-100 hover:bg-gray-200 text-gray-600 hover:text-gray-800 rounded-full p-1.5 transition-all duration-200 shadow-sm hover:shadow-md z-10"
+              className="absolute top-3 right-3 bg-gray-100 hover:bg-gray-200 text-gray-600 hover:text-gray-800 rounded-full p-1.5 transition-all duration-200 shadow-sm hover:shadow-md z-10 hover:scale-105"
               title="Fermer"
             >
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
               </svg>
             </button>
+            
             <div className="flex items-center mb-4 pr-8">
-              <div className="w-8 h-8 bg-orange-500 rounded-lg flex items-center justify-center mr-3">
-                <svg className="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 20 20">
-                  <path fillRule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
-                </svg>
+              <div className="w-10 h-10 bg-gradient-to-r from-blue-500 to-blue-600 rounded-lg flex items-center justify-center mr-3 shadow-lg">
+                <MapPin className="w-6 h-6 text-white" />
               </div>
-              <h2 className="text-lg font-semibold text-gray-900">
-                Signaler un problème de déchets
-            </h2>
+              <h2 className="text-xl font-bold text-gray-900">
+                📍 Détails de l'emplacement
+              </h2>
             </div>
 
-            <form className="space-y-4">
-              {/* Adresse */}
-              <div>
-                <label className="flex items-center text-sm font-medium text-gray-700 mb-2">
-                  <span className="w-2 h-2 bg-red-500 rounded-full mr-2"></span>
-                  Adresse *
-                </label>
-                <input
-                  type="text"
-                  placeholder="Ex: Quartier Centre, Labé, Guinée"
-                  className="w-full px-3 py-2 border border-blue-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"
-                  required
-                />
-                <p className="text-red-500 text-xs mt-1">L'adresse est requise</p>
+            {loadingLocation ? (
+              <div className="flex items-center justify-center py-8">
+                <div className="flex items-center space-x-3">
+                  <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-500"></div>
+                  <span className="text-gray-600 font-medium">Recherche de l'adresse...</span>
+                </div>
               </div>
+            ) : locationDetails ? (
+              <div className="space-y-6">
+                {/* Informations principales */}
+                <div className="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg p-4 border border-blue-200">
+                  <h3 className="text-lg font-semibold text-blue-900 mb-3 flex items-center">
+                    <span className="w-2 h-2 bg-blue-500 rounded-full mr-2"></span>
+                    📍 Adresse détectée
+                  </h3>
+                  <p className="text-blue-800 font-medium text-sm leading-relaxed">
+                    {locationDetails.formatted}
+                  </p>
+                </div>
 
-              {/* Description */}
-              <div>
-                <label className="flex items-center text-sm font-medium text-gray-700 mb-2">
-                  <span className="w-2 h-2 bg-green-500 rounded-full mr-2"></span>
-                  Description du problème
-                </label>
-                <textarea
-                  placeholder="Décrivez le problème observé (optionnel)"
-                  rows={3}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm resize-none"
-                />
-              </div>
-
-              {/* Catégorie */}
-              <div>
-                <label className="flex items-center text-sm font-medium text-gray-700 mb-2">
-                  <span className="w-2 h-2 bg-purple-500 rounded-full mr-2"></span>
-                  Catégorie
-                </label>
-                <select className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm">
-                  <option value="">Sélectionnez une catégorie</option>
-                  <option value="dechets-menagers">Déchets ménagers</option>
-                  <option value="dechets-plastiques">Déchets plastiques</option>
-                  <option value="dechets-verre">Déchets de verre</option>
-                  <option value="dechets-papier">Déchets de papier</option>
-                  <option value="dechets-organiques">Déchets organiques</option>
-                  <option value="dechets-dangeroux">Déchets dangereux</option>
-                  <option value="autre">Autre</option>
-                </select>
-              </div>
-
-              {/* Localisation */}
-              <div>
-                <label className="text-sm font-medium text-gray-700 mb-2 block">
-                  Localisation
-                </label>
-                <div className="border border-gray-300 rounded-md overflow-hidden" style={{ height: '150px' }}>
-                  <div className="relative w-full h-full bg-gray-100 flex items-center justify-center">
-                    <div className="text-center">
-                      <div className="flex space-x-2 mb-2">
-                        <button className="w-6 h-6 bg-white border border-gray-300 rounded flex items-center justify-center text-xs font-bold">+</button>
-                        <button className="w-6 h-6 bg-white border border-gray-300 rounded flex items-center justify-center text-xs font-bold">−</button>
+                {/* Détails de l'adresse */}
+                <div className="grid grid-cols-1 gap-4">
+                  <div className="bg-gray-50 rounded-lg p-4">
+                    <h4 className="text-sm font-semibold text-gray-700 mb-3 flex items-center">
+                      <span className="w-2 h-2 bg-green-500 rounded-full mr-2"></span>
+                      🏠 Informations détaillées
+                    </h4>
+                    <div className="space-y-2 text-sm">
+                      {locationDetails.street && (
+                        <div className="flex justify-between">
+                          <span className="text-gray-600">Rue/Route:</span>
+                          <span className="text-gray-900 font-medium">{locationDetails.street}</span>
+                        </div>
+                      )}
+                      {locationDetails.neighborhood && (
+                        <div className="flex justify-between">
+                          <span className="text-gray-600">Quartier:</span>
+                          <span className="text-gray-900 font-medium">{locationDetails.neighborhood}</span>
+                        </div>
+                      )}
+                      <div className="flex justify-between">
+                        <span className="text-gray-600">Ville:</span>
+                        <span className="text-gray-900 font-medium">{locationDetails.city}</span>
                       </div>
-                      <p className="text-xs text-gray-500">Leaflet | © OpenStreetMap contributors</p>
+                      <div className="flex justify-between">
+                        <span className="text-gray-600">Région:</span>
+                        <span className="text-gray-900 font-medium">{locationDetails.region}</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-gray-600">Pays:</span>
+                        <span className="text-gray-900 font-medium">{locationDetails.country}</span>
+                      </div>
                     </div>
                   </div>
-                </div>
-                <p className="text-red-500 text-xs mt-1">
-                  Impossible d'obtenir votre position. Veuillez cliquer sur la carte pour sélectionner Labé ou votre emplacement exact.
-                </p>
-                <p className="text-gray-600 text-xs mt-1">
-                  Cliquez sur la carte pour sélectionner l'emplacement
-                </p>
-              </div>
 
-              {/* Photo */}
-              <div>
-                <label className="text-sm font-medium text-gray-700 mb-2 block">
-                  Photo du problème
-                </label>
-                <div className="border-2 border-dashed border-gray-300 rounded-md p-4 text-center hover:border-blue-400 transition-colors">
-                  <button className="text-blue-600 text-sm font-medium">
-                    Ajouter une photo
+                  {/* Coordonnées */}
+                  <div className="bg-gray-50 rounded-lg p-4">
+                    <h4 className="text-sm font-semibold text-gray-700 mb-3 flex items-center">
+                      <span className="w-2 h-2 bg-purple-500 rounded-full mr-2"></span>
+                      📊 Coordonnées GPS
+                    </h4>
+                    <div className="grid grid-cols-2 gap-4 text-sm">
+                      <div>
+                        <span className="text-gray-600 block">Latitude:</span>
+                        <span className="text-gray-900 font-mono font-medium">{clickedLocation.lat.toFixed(6)}</span>
+                      </div>
+                      <div>
+                        <span className="text-gray-600 block">Longitude:</span>
+                        <span className="text-gray-900 font-mono font-medium">{clickedLocation.lng.toFixed(6)}</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Adresse complète */}
+                  <div className="bg-gray-50 rounded-lg p-4">
+                    <h4 className="text-sm font-semibold text-gray-700 mb-3 flex items-center">
+                      <span className="w-2 h-2 bg-orange-500 rounded-full mr-2"></span>
+                      📝 Adresse complète
+                    </h4>
+                    <p className="text-gray-800 text-sm leading-relaxed bg-white p-3 rounded border">
+                      {locationDetails.fullAddress}
+                    </p>
+                  </div>
+                </div>
+
+                {/* Actions */}
+                <div className="flex flex-col sm:flex-row gap-3 pt-4">
+                  <button
+                    onClick={() => {
+                      // Rediriger vers le formulaire de signalement avec les données pré-remplies
+                      const params = new URLSearchParams({
+                        lat: clickedLocation.lat,
+                        lng: clickedLocation.lng,
+                        address: locationDetails.formatted
+                      });
+                      window.location.href = `/reports/create?${params.toString()}`;
+                    }}
+                    className="flex-1 bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white font-medium py-3 px-4 rounded-lg transition-all duration-300 hover:scale-105 shadow-lg hover:shadow-xl hover:shadow-green-500/25"
+                  >
+                    <AlertTriangle className="w-5 h-5 mr-2 inline" />
+                    Signaler un problème
                   </button>
-                  <p className="text-xs text-gray-500 mt-1">JPG, PNG (max 5MB)</p>
+                  <button
+                    onClick={() => {
+                      // Copier les coordonnées dans le presse-papier
+                      navigator.clipboard.writeText(`${clickedLocation.lat}, ${clickedLocation.lng}`);
+                      showSuccess('Coordonnées copiées dans le presse-papier !');
+                    }}
+                    className="flex-1 bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white font-medium py-3 px-4 rounded-lg transition-all duration-300 hover:scale-105 shadow-lg hover:shadow-xl hover:shadow-blue-500/25"
+                  >
+                    📋 Copier les coordonnées
+                  </button>
+                </div>
+
+                {/* Lien vers Google Maps */}
+                <div className="text-center pt-2">
+                  <a
+                    href={`https://www.google.com/maps?q=${clickedLocation.lat},${clickedLocation.lng}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center text-sm text-blue-600 hover:text-blue-800 font-medium transition-colors duration-200"
+                  >
+                    <svg className="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                      <path fillRule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clipRule="evenodd" />
+                    </svg>
+                    Voir sur Google Maps
+                  </a>
                 </div>
               </div>
-
-              {/* Champs obligatoires */}
-              <div className="flex items-center text-xs text-gray-500">
-                <span className="text-red-500 mr-1">*</span>
-                Champs obligatoires
+            ) : (
+              <div className="text-center py-8">
+                <div className="text-gray-500 mb-4">
+                  <MapPin className="w-12 h-12 mx-auto mb-3 opacity-50" />
+                  <p>Impossible de charger les détails de l'emplacement</p>
+                </div>
+                <div className="bg-gray-100 rounded-lg p-4">
+                  <p className="text-sm text-gray-600">
+                    <strong>Coordonnées:</strong> {clickedLocation.lat.toFixed(6)}, {clickedLocation.lng.toFixed(6)}
+                  </p>
+                </div>
               </div>
-            </form>
-
-            {/* Boutons d'action */}
-            <div className="flex space-x-3 mt-6">
-              <button
-                onClick={() => {
-                  setShowReportForm(false);
-                  setClickedLocation(null);
-                }}
-                className="px-4 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
-              >
-                Annuler
-              </button>
-              <button
-                onClick={() => {
-                  setShowReportForm(false);
-                  setClickedLocation(null);
-                  // Ici vous pouvez ajouter la logique de soumission
-                  alert('Signalement créé avec succès !');
-                }}
-                className="flex-1 bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
-              >
-                Créer un signalement
-              </button>
-            </div>
+            )}
           </div>
         </div>
       )}

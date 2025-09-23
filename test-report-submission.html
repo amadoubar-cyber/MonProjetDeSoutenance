@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test de Soumission de Signalement</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #333;
+        }
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #4CAF50;
+        }
+        button {
+            background-color: #4CAF50;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-right: 10px;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        .error {
+            color: red;
+            font-size: 14px;
+            margin-top: 5px;
+        }
+        .success {
+            color: green;
+            font-size: 14px;
+            margin-top: 5px;
+        }
+        .debug {
+            background-color: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            padding: 15px;
+            margin-top: 20px;
+            font-family: monospace;
+            font-size: 12px;
+            white-space: pre-wrap;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧪 Test de Soumission de Signalement</h1>
+        <p>Ce formulaire teste la soumission de signalements avec validation côté client.</p>
+        
+        <form id="reportForm">
+            <div class="form-group">
+                <label for="description">Description *</label>
+                <textarea id="description" name="description" rows="4" placeholder="Décrivez le problème observé..."></textarea>
+                <div id="descriptionError" class="error"></div>
+            </div>
+            
+            <div class="form-group">
+                <label for="category">Catégorie *</label>
+                <select id="category" name="category">
+                    <option value="">Sélectionnez une catégorie</option>
+                    <option value="ordures_non_ramassees">Ordures non ramassées</option>
+                    <option value="depotoir_sauvage">Dépotoir sauvage</option>
+                    <option value="conteneur_plein">Conteneur plein</option>
+                    <option value="conteneur_casse">Conteneur cassé</option>
+                    <option value="dechets_dangereux">Déchets dangereux</option>
+                    <option value="autre">Autre</option>
+                </select>
+                <div id="categoryError" class="error"></div>
+            </div>
+            
+            <div class="form-group">
+                <label for="address">Adresse</label>
+                <input type="text" id="address" name="address" placeholder="Labé, Guinée" value="Labé, Guinée">
+            </div>
+            
+            <div class="form-group">
+                <label for="latitude">Latitude *</label>
+                <input type="number" id="latitude" name="latitude" step="any" placeholder="11.3167" value="11.3167">
+                <div id="latitudeError" class="error"></div>
+            </div>
+            
+            <div class="form-group">
+                <label for="longitude">Longitude *</label>
+                <input type="number" id="longitude" name="longitude" step="any" placeholder="-12.2833" value="-12.2833">
+                <div id="longitudeError" class="error"></div>
+            </div>
+            
+            <div class="form-group">
+                <label for="image">Image</label>
+                <input type="file" id="image" name="image" accept="image/*">
+                <div id="imageError" class="error"></div>
+            </div>
+            
+            <button type="submit">📤 Soumettre le Signalement</button>
+            <button type="button" onclick="testValidation()">🧪 Tester Validation</button>
+            <button type="button" onclick="clearForm()">🗑️ Effacer</button>
+        </form>
+        
+        <div id="debug" class="debug"></div>
+        <div id="result"></div>
+    </div>
+
+    <script>
+        function clearErrors() {
+            document.querySelectorAll('.error').forEach(el => el.textContent = '');
+            document.querySelectorAll('.success').forEach(el => el.remove());
+        }
+        
+        function showError(fieldId, message) {
+            clearErrors();
+            const errorEl = document.getElementById(fieldId + 'Error');
+            if (errorEl) {
+                errorEl.textContent = message;
+            }
+        }
+        
+        function showSuccess(message) {
+            clearErrors();
+            const resultEl = document.getElementById('result');
+            resultEl.innerHTML = `<div class="success">✅ ${message}</div>`;
+        }
+        
+        function validateForm() {
+            const formData = new FormData(document.getElementById('reportForm'));
+            const data = Object.fromEntries(formData.entries());
+            
+            clearErrors();
+            let isValid = true;
+            
+            // Validation description
+            if (!data.description || data.description.trim().length === 0) {
+                showError('description', 'La description est requise');
+                isValid = false;
+            }
+            
+            // Validation catégorie
+            if (!data.category) {
+                showError('category', 'Veuillez sélectionner une catégorie');
+                isValid = false;
+            }
+            
+            // Validation coordonnées
+            const lat = parseFloat(data.latitude);
+            const lng = parseFloat(data.longitude);
+            
+            if (isNaN(lat) || isNaN(lng)) {
+                showError('latitude', 'Coordonnées invalides');
+                showError('longitude', 'Coordonnées invalides');
+                isValid = false;
+            }
+            
+            return { isValid, data, lat, lng };
+        }
+        
+        function testValidation() {
+            const validation = validateForm();
+            const debugEl = document.getElementById('debug');
+            
+            debugEl.textContent = `🧪 Test de Validation:
+✅ Validation: ${validation.isValid ? 'PASSÉ' : 'ÉCHOUÉ'}
+📝 Données:
+${JSON.stringify(validation.data, null, 2)}
+📍 Coordonnées:
+- Latitude: ${validation.lat} (${typeof validation.lat})
+- Longitude: ${validation.lng} (${typeof validation.lng})
+🎯 Image: ${document.getElementById('image').files.length > 0 ? 'Présente' : 'Absente'}`;
+            
+            if (validation.isValid) {
+                showSuccess('Validation réussie ! Tous les champs requis sont remplis.');
+            } else {
+                showError('description', 'Veuillez corriger les erreurs ci-dessus');
+            }
+        }
+        
+        function clearForm() {
+            document.getElementById('reportForm').reset();
+            clearErrors();
+            document.getElementById('debug').textContent = '';
+            document.getElementById('result').innerHTML = '';
+        }
+        
+        document.getElementById('reportForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const validation = validateForm();
+            
+            if (!validation.isValid) {
+                return;
+            }
+            
+            // Simulation de la soumission
+            const formData = new FormData();
+            formData.append('description', validation.data.description.trim());
+            formData.append('category', validation.data.category);
+            formData.append('location.address', validation.data.address || 'Labé, Guinée');
+            formData.append('location.coordinates.lat', validation.lat.toString());
+            formData.append('location.coordinates.lng', validation.lng.toString());
+            
+            const imageFile = document.getElementById('image').files[0];
+            if (imageFile) {
+                formData.append('images', imageFile);
+            }
+            
+            // Debug
+            const debugEl = document.getElementById('debug');
+            debugEl.textContent = `📤 FormData préparé:
+${Array.from(formData.entries()).map(([key, value]) => `${key}: ${value}`).join('\n')}
+
+🚀 Prêt pour soumission au serveur!
+📡 URL: POST /api/reports
+🔑 Headers: Content-Type: multipart/form-data, Authorization: Bearer <token>`;
+            
+            showSuccess('Formulaire validé ! Prêt pour soumission au serveur.');
+        });
+        
+        // Validation en temps réel
+        document.getElementById('description').addEventListener('input', function() {
+            if (this.value.trim().length > 0) {
+                showError('description', '');
+            }
+        });
+        
+        document.getElementById('category').addEventListener('change', function() {
+            if (this.value) {
+                showError('category', '');
+            }
+        });
+    </script>
+</body>
+</html>

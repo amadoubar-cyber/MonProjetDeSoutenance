@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
 import { useQuery } from 'react-query';
-import { MapPin, Calendar, User, Eye, Filter, Search, Grid3X3, List, MessageCircle, AlertTriangle, X, ZoomIn } from 'lucide-react';
-import { getReports, getImageUrl } from '../services/api';
+import { MapPin, Calendar, User, Eye, Filter, Search, Grid3X3, List, MessageCircle, AlertTriangle, X, ZoomIn, Trash2 } from 'lucide-react';
+import { getReports, getImageUrl, deleteReport } from '../services/api';
 import { formatDistanceToNow } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import { Link } from 'react-router-dom';
+import { useAuth } from '../contexts/AuthContext';
+import toast from 'react-hot-toast';
 
 const ReportsList = () => {
   const [searchTerm, setSearchTerm] = useState('');
@@ -12,8 +14,9 @@ const ReportsList = () => {
   const [sortBy, setSortBy] = useState('newest');
   const [viewMode, setViewMode] = useState('list'); // 'list' ou 'grid'
   const [selectedImage, setSelectedImage] = useState(null); // Pour le modal d'image
+  const { user, isAdmin } = useAuth();
 
-  const { data: reportsResponse, isLoading, error } = useQuery('reports', getReports);
+  const { data: reportsResponse, isLoading, error, refetch } = useQuery('reports', getReports);
   
   // Extraire les données du tableau de la réponse
   const reports = reportsResponse?.data?.reports || [];
@@ -46,6 +49,51 @@ const ReportsList = () => {
 
   const closeImageModal = () => {
     setSelectedImage(null);
+  };
+
+  const handleDeleteReport = async (reportId) => {
+    toast((t) => (
+      <div className="flex flex-col items-center p-6 bg-white rounded-lg shadow-xl border border-gray-200 max-w-md">
+        <div className="flex items-center justify-center w-12 h-12 mx-auto mb-4 bg-red-100 rounded-full">
+          <svg className="w-6 h-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z" />
+          </svg>
+        </div>
+        <h3 className="text-lg font-semibold text-gray-900 mb-2">Confirmation de suppression</h3>
+        <p className="text-sm text-gray-600 text-center mb-6">
+          Êtes-vous sûr de vouloir supprimer définitivement ce signalement ? 
+          <br />
+          <span className="font-medium text-red-600">Cette action est irréversible.</span>
+        </p>
+        <div className="flex space-x-3 w-full">
+          <button
+            className="flex-1 px-4 py-2 bg-red-600 text-white rounded-md hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-opacity-50 transition-colors duration-200 font-medium"
+            onClick={async () => {
+              toast.dismiss(t.id);
+              try {
+                await deleteReport(reportId);
+                toast.success('Signalement supprimé avec succès');
+                refetch(); // Recharger la liste
+              } catch (error) {
+                console.error('Erreur lors de la suppression:', error);
+                toast.error('Erreur lors de la suppression du signalement');
+              }
+            }}
+          >
+            Oui, supprimer
+          </button>
+          <button
+            className="flex-1 px-4 py-2 bg-gray-300 text-gray-800 rounded-md hover:bg-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-opacity-50 transition-colors duration-200 font-medium"
+            onClick={() => toast.dismiss(t.id)}
+          >
+            Annuler
+          </button>
+        </div>
+      </div>
+    ), {
+      duration: Infinity,
+      id: 'delete-confirmation-reportslist',
+    });
   };
 
   const filteredReports = (reports || []).filter(report => {
@@ -264,6 +312,18 @@ const ReportsList = () => {
                           <Eye className="h-5 w-5 mr-2" />
                           Détails
                         </Link>
+                        
+                        {/* Bouton de suppression pour les admins */}
+                        {isAdmin() && (
+                          <button
+                            onClick={() => handleDeleteReport(report._id)}
+                            className="flex items-center text-red-600 hover:text-red-800 text-sm font-medium ml-2"
+                            title="Supprimer définitivement"
+                          >
+                            <Trash2 className="h-4 w-4 mr-1" />
+                            Supprimer
+                          </button>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -328,6 +388,17 @@ const ReportsList = () => {
                       >
                         <Eye className="h-4 w-4" />
                       </Link>
+                      
+                      {/* Bouton de suppression pour les admins */}
+                      {isAdmin() && (
+                        <button
+                          onClick={() => handleDeleteReport(report._id)}
+                          className="text-red-600 hover:text-red-800 text-xs font-medium"
+                          title="Supprimer définitivement"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      )}
                     </div>
                   </div>
 

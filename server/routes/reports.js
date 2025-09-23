@@ -92,6 +92,19 @@ router.post('/', authenticate, upload.array('images', 5), parseFormData, [
 
     const { description, category, location, tags } = req.body;
 
+    // Validation supplémentaire
+    if (!description || !category || !location || !location.coordinates) {
+      return res.status(400).json({
+        message: 'Données manquantes',
+        details: {
+          hasDescription: !!description,
+          hasCategory: !!category,
+          hasLocation: !!location,
+          hasCoordinates: !!(location && location.coordinates)
+        }
+      });
+    }
+
     // Préparer les données des images
     const images = req.files ? req.files.map(file => ({
       filename: file.filename,
@@ -99,6 +112,22 @@ router.post('/', authenticate, upload.array('images', 5), parseFormData, [
       path: file.path,
       size: file.size
     })) : [];
+
+    // Vérifier et parser les coordonnées
+    const lat = parseFloat(location.coordinates.lat);
+    const lng = parseFloat(location.coordinates.lng);
+    
+    if (isNaN(lat) || isNaN(lng)) {
+      return res.status(400).json({
+        message: 'Coordonnées invalides',
+        details: {
+          lat: location.coordinates.lat,
+          lng: location.coordinates.lng,
+          parsedLat: lat,
+          parsedLng: lng
+        }
+      });
+    }
 
     // Créer le signalement
     const report = new Report({
@@ -108,8 +137,8 @@ router.post('/', authenticate, upload.array('images', 5), parseFormData, [
       location: {
         address: location.address,
         coordinates: {
-          lat: parseFloat(location.coordinates.lat),
-          lng: parseFloat(location.coordinates.lng)
+          lat,
+          lng
         }
       },
       images,

@@ -2,11 +2,16 @@ import React, { useState } from 'react';
 import { ThumbsUp, ThumbsDown, CheckCircle, AlertTriangle } from 'lucide-react';
 import { reactionsAPI } from '../services/api';
 import { useAuth } from '../contexts/AuthContext';
+import useNotification from '../hooks/useNotification';
+import Notification from './Notification';
 
 const QuickReaction = ({ reportId, initialReactions = {}, onReactionChange }) => {
   const { user } = useAuth();
   const [reactions, setReactions] = useState(initialReactions);
   const [loading, setLoading] = useState(false);
+  
+  // Hook pour les notifications
+  const { notification, showSuccess, showError, hideNotification } = useNotification();
 
   // Debug: afficher les données reçues
   console.log('QuickReaction - reportId:', reportId);
@@ -15,7 +20,7 @@ const QuickReaction = ({ reportId, initialReactions = {}, onReactionChange }) =>
 
   const handleReaction = async (type) => {
     if (!user) {
-      alert('Vous devez être connecté pour réagir');
+      showError('Vous devez être connecté pour réagir');
       return;
     }
 
@@ -29,7 +34,7 @@ const QuickReaction = ({ reportId, initialReactions = {}, onReactionChange }) =>
       }
     } catch (error) {
       console.error('Erreur lors de la réaction:', error);
-      alert('Erreur lors de l\'ajout de la réaction');
+      showError('Erreur lors de l\'ajout de la réaction');
     } finally {
       setLoading(false);
     }
@@ -64,6 +69,14 @@ const QuickReaction = ({ reportId, initialReactions = {}, onReactionChange }) =>
 
   return (
     <div className="flex items-center space-x-1">
+      {/* Composant de notification */}
+      <Notification
+        type={notification.type}
+        message={notification.message}
+        isVisible={notification.isVisible}
+        onClose={hideNotification}
+        duration={notification.duration}
+      />
       {reactionButtons.map(({ type, icon: Icon, color, count }) => (
         <button
           key={type}

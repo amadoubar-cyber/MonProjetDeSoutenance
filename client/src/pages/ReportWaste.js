@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
+import { useLocation } from 'react-router-dom';
 import { MapContainer, TileLayer, Marker, Popup, useMapEvents } from 'react-leaflet';
 import { Camera, MapPin, AlertTriangle, Upload, X, Eye, Link as LinkIcon } from 'lucide-react';
 import { useMutation, useQueryClient } from 'react-query';
@@ -30,38 +31,68 @@ const ReportWaste = () => {
   const queryClient = useQueryClient();
   const { register, handleSubmit, formState: { errors }, reset, setValue } = useForm();
   const { notification, showSuccess, showError, hideNotification } = useNotification();
+  const location = useLocation();
 
-  // Géolocalisation automatique
+  // Gestion des paramètres URL (depuis la carte interactive) et géolocalisation
   useEffect(() => {
-    if (navigator.geolocation) {
-      navigator.geolocation.getCurrentPosition(
-        (position) => {
-          const lat = position.coords.latitude;
-          const lng = position.coords.longitude;
-          setPosition([lat, lng]);
-          setValue('latitude', lat);
-          setValue('longitude', lng);
-          setLocationError(null);
-        },
-        (error) => {
-          // Gestion silencieuse des erreurs de géolocalisation
-          setLocationError('Impossible d\'obtenir votre position. Veuillez cliquer sur la carte pour sélectionner Labé ou votre emplacement exact.');
-          // Garder Labé comme position par défaut
-          setValue('latitude', 11.3167);
-          setValue('longitude', -12.2833);
-        },
-        {
-          enableHighAccuracy: true,
-          timeout: 10000,
-          maximumAge: 300000 // 5 minutes
+    const searchParams = new URLSearchParams(location.search);
+    const lat = searchParams.get('lat');
+    const lng = searchParams.get('lng');
+    const address = searchParams.get('address');
+
+    if (lat && lng) {
+      const latitude = parseFloat(lat);
+      const longitude = parseFloat(lng);
+      
+      if (!isNaN(latitude) && !isNaN(longitude)) {
+        setPosition([latitude, longitude]);
+        setValue('latitude', latitude);
+        setValue('longitude', longitude);
+        setLocationError(null);
+        
+        if (address) {
+          setValue('address', address);
         }
-      );
+        
+        // Afficher un message de succès
+        showSuccess('Localisation pré-remplie depuis la carte interactive !');
+        
+        // Nettoyer l'URL après avoir utilisé les paramètres
+        const newUrl = window.location.pathname;
+        window.history.replaceState({}, '', newUrl);
+      }
     } else {
-      setLocationError('Géolocalisation non supportée. Veuillez cliquer sur la carte pour sélectionner Labé ou votre emplacement exact.');
-      setValue('latitude', 11.3167);
-      setValue('longitude', -12.2833);
+      // Géolocalisation automatique si pas de paramètres URL
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+          (position) => {
+            const lat = position.coords.latitude;
+            const lng = position.coords.longitude;
+            setPosition([lat, lng]);
+            setValue('latitude', lat);
+            setValue('longitude', lng);
+            setLocationError(null);
+          },
+          (error) => {
+            // Gestion silencieuse des erreurs de géolocalisation
+            setLocationError('Impossible d\'obtenir votre position. Veuillez cliquer sur la carte pour sélectionner Labé ou votre emplacement exact.');
+            // Garder Labé comme position par défaut
+            setValue('latitude', 11.3167);
+            setValue('longitude', -12.2833);
+          },
+          {
+            enableHighAccuracy: true,
+            timeout: 10000,
+            maximumAge: 300000 // 5 minutes
+          }
+        );
+      } else {
+        setLocationError('Géolocalisation non supportée. Veuillez cliquer sur la carte pour sélectionner Labé ou votre emplacement exact.');
+        setValue('latitude', 11.3167);
+        setValue('longitude', -12.2833);
+      }
     }
-  }, [setValue]);
+  }, [setValue, location.search, showSuccess]);
 
   // Fonction pour détecter les signalements similaires
   const checkSimilarReports = async (lat, lng, category) => {
@@ -106,7 +137,7 @@ const ReportWaste = () => {
     const file = e.target.files[0];
     if (file) {
       if (file.size > 5 * 1024 * 1024) { // 5MB max
-        alert('L\'image doit faire moins de 5MB');
+        showError('L\'image doit faire moins de 5MB');
         return;
       }
       setSelectedImage(file);
@@ -126,6 +157,17 @@ const ReportWaste = () => {
   const onSubmit = async (data) => {
     if (!selectedImage) {
       showError('Veuillez ajouter une photo pour documenter le problème');
+      return;
+    }
+
+    // Validation côté client
+    if (!data.description || data.description.trim().length === 0) {
+      showError('La description est requise');
+      return;
+    }
+
+    if (!data.category) {
+      showError('Veuillez sélectionner une catégorie');
       return;
     }
 
@@ -155,22 +197,33 @@ const ReportWaste = () => {
 
     setIsSubmitting(true);
     const formData = new FormData();
-    formData.append('description', data.description);
-    formData.append('category', data.category || 'autre');
+    formData.append('description', data.description.trim());
+    formData.append('category', data.category);
     formData.append('location.address', data.address || 'Labé, Guinée');
     
-    formData.append('location.coordinates.lat', lat);
-    formData.append('location.coordinates.lng', lng);
-    formData.append('images', selectedImage);
+    formData.append('location.coordinates.lat', lat.toString());
+    formData.append('location.coordinates.lng', lng.toString());
+    
+    // Ajouter l'image seulement si elle existe
+    if (selectedImage) {
+      formData.append('images', selectedImage);
+    }
 
     // Debug: Afficher les données du formulaire
     console.log('Données du formulaire:', {
-      description: data.description,
+      description: data.description.trim(),
       category: data.category,
-      address: data.address,
-      latitude: data.latitude,
-      longitude: data.longitude
+      address: data.address || 'Labé, Guinée',
+      latitude: lat,
+      longitude: lng,
+      hasImage: !!selectedImage
     });
+
+    // Debug: Afficher le contenu du FormData
+    console.log('FormData contents:');
+    for (let [key, value] of formData.entries()) {
+      console.log(`${key}:`, value);
+    }
 
     try {
       // Utiliser axios avec la configuration correcte pour FormData
@@ -188,7 +241,26 @@ const ReportWaste = () => {
       showSuccess('Signalement créé avec succès ! Votre signalement a été enregistré et sera traité par nos équipes.');
     } catch (error) {
       console.error('Erreur détaillée:', error.response?.data || error.message);
-      showError('Erreur lors de la création du signalement: ' + (error.response?.data?.message || error.message));
+      console.error('Status:', error.response?.status);
+      console.error('Headers:', error.response?.headers);
+      
+      let errorMessage = 'Erreur lors de la création du signalement';
+      
+      if (error.response?.data) {
+        if (error.response.data.message) {
+          errorMessage = error.response.data.message;
+        }
+        if (error.response.data.details) {
+          errorMessage += ` - Détails: ${JSON.stringify(error.response.data.details)}`;
+        }
+        if (error.response.data.errors && error.response.data.errors.length > 0) {
+          errorMessage += ` - Erreurs: ${error.response.data.errors.map(e => e.msg).join(', ')}`;
+        }
+      } else if (error.message) {
+        errorMessage += `: ${error.message}`;
+      }
+      
+      showError(errorMessage);
     } finally {
       setIsSubmitting(false);
     }
@@ -272,17 +344,20 @@ const ReportWaste = () => {
                   </span>
                 </label>
                 <select
-                  {...register('category')}
+                  {...register('category', { required: 'La catégorie est requise' })}
                   className="w-full px-4 py-3 border-2 border-purple-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-purple-500 text-sm font-body transition-colors"
                 >
                   <option value="">Sélectionnez une catégorie</option>
                   <option value="ordures_non_ramassees">Ordures non ramassées</option>
                   <option value="depotoir_sauvage">Dépotoir sauvage</option>
-                  <option value="conteneur_plein"></option>
+                  <option value="conteneur_plein">Conteneur plein</option>
                   <option value="conteneur_casse">Conteneur cassé</option>
                   <option value="dechets_dangereux">Déchets dangereux</option>
                   <option value="autre">Autre</option>
                 </select>
+                {errors.category && (
+                  <p className="mt-1 text-sm text-red-600">{errors.category.message}</p>
+                )}
               </div>
             </div>
 

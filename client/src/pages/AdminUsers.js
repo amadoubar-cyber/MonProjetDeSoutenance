@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { User, Edit, Trash2, Mail, Phone, MapPin, Calendar, Shield, Search, Filter } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import LoadingSpinner from '../components/LoadingSpinner';
+import useNotification from '../hooks/useNotification';
+import Notification from '../components/Notification';
 
 const AdminUsers = () => {
   const { user: currentUser } = useAuth();
@@ -21,6 +23,9 @@ const AdminUsers = () => {
     address: { street: '' },
     role: 'citizen'
   });
+
+  // Hook pour les notifications
+  const { notification, showSuccess, showError, hideNotification } = useNotification();
 
   // Charger les utilisateurs
   useEffect(() => {
@@ -46,6 +51,12 @@ const AdminUsers = () => {
     try {
       setLoading(true);
       const token = localStorage.getItem('token');
+      
+      if (!token) {
+        showError('Token d\'authentification manquant. Veuillez vous reconnecter.');
+        return;
+      }
+
       const response = await fetch('/api/users', {
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -57,10 +68,11 @@ const AdminUsers = () => {
         const data = await response.json();
         setUsers(data.users || []);
       } else {
-        console.error('Erreur lors du chargement des utilisateurs');
+        const errorData = await response.json();
+        showError(`Erreur ${response.status}: ${errorData.message || 'Impossible de charger les utilisateurs'}`);
       }
     } catch (error) {
-      console.error('Erreur:', error);
+      showError(`Erreur de connexion: ${error.message}`);
     } finally {
       setLoading(false);
     }
@@ -76,6 +88,12 @@ const AdminUsers = () => {
 
     try {
       const token = localStorage.getItem('token');
+      
+      if (!token) {
+        showError('Token d\'authentification manquant. Veuillez vous reconnecter.');
+        return;
+      }
+
       const response = await fetch(`/api/users/${userToDelete._id}`, {
         method: 'DELETE',
         headers: {
@@ -88,11 +106,13 @@ const AdminUsers = () => {
         setUsers(users.filter(u => u._id !== userToDelete._id));
         setShowDeleteModal(false);
         setUserToDelete(null);
+        showSuccess(`Utilisateur ${userToDelete.firstName} ${userToDelete.lastName} supprimé avec succès`);
       } else {
-        console.error('Erreur lors de la suppression');
+        const errorData = await response.json();
+        showError(`Erreur ${response.status}: ${errorData.message || 'Impossible de supprimer l\'utilisateur'}`);
       }
     } catch (error) {
-      console.error('Erreur:', error);
+      showError(`Erreur de connexion: ${error.message}`);
     }
   };
 
@@ -115,6 +135,12 @@ const AdminUsers = () => {
 
     try {
       const token = localStorage.getItem('token');
+      
+      if (!token) {
+        showError('Token d\'authentification manquant. Veuillez vous reconnecter.');
+        return;
+      }
+
       const response = await fetch(`/api/users/${userToEdit._id}`, {
         method: 'PUT',
         headers: {
@@ -129,12 +155,13 @@ const AdminUsers = () => {
         setUsers(users.map(u => u._id === userToEdit._id ? updatedUser.user : u));
         setShowEditModal(false);
         setUserToEdit(null);
+        showSuccess(`Utilisateur ${editFormData.firstName} ${editFormData.lastName} modifié avec succès`);
       } else {
         const errorData = await response.json();
-        console.error('Erreur lors de la modification:', errorData.message);
+        showError(`Erreur ${response.status}: ${errorData.message || 'Impossible de modifier l\'utilisateur'}`);
       }
     } catch (error) {
-      console.error('Erreur:', error.message);
+      showError(`Erreur de connexion: ${error.message}`);
     }
   };
 
@@ -157,6 +184,7 @@ const AdminUsers = () => {
       </div>
     );
   }
+
 
   return (
     <div className="bg-gradient-to-br from-blue-50 to-purple-50 py-8 px-6 sm:px-8 lg:px-12">
@@ -448,6 +476,15 @@ const AdminUsers = () => {
               </div>
             </div>
           </div>
+        )}
+
+        {/* Composant de notification */}
+        {notification && (
+          <Notification
+            type={notification.type}
+            message={notification.message}
+            onClose={hideNotification}
+          />
         )}
       </div>
     </div>

@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Admin Users API</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .test-section {
+            background: white;
+            margin: 20px 0;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .test-button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        .test-button:hover {
+            background: #0056b3;
+        }
+        .test-button.success {
+            background: #28a745;
+        }
+        .test-button.error {
+            background: #dc3545;
+        }
+        .result {
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 4px;
+            white-space: pre-wrap;
+            font-family: monospace;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .result.success {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+        .result.error {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+        .result.info {
+            background: #d1ecf1;
+            border: 1px solid #bee5eb;
+            color: #0c5460;
+        }
+        .login-form {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .login-form input {
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        .status {
+            padding: 10px;
+            border-radius: 4px;
+            margin: 10px 0;
+        }
+        .status.connected {
+            background: #d4edda;
+            color: #155724;
+        }
+        .status.disconnected {
+            background: #f8d7da;
+            color: #721c24;
+        }
+    </style>
+</head>
+<body>
+    <h1>🧪 Test Admin Users API</h1>
+    
+    <div class="test-section">
+        <h2>🔐 Authentification</h2>
+        <div id="authStatus" class="status disconnected">
+            Non connecté
+        </div>
+        
+        <div class="login-form">
+            <input type="email" id="email" placeholder="Email admin" value="admin@example.com">
+            <input type="password" id="password" placeholder="Mot de passe" value="admin123">
+            <button class="test-button" onclick="login()">Se connecter</button>
+            <button class="test-button" onclick="logout()">Se déconnecter</button>
+        </div>
+        
+        <div id="authResult" class="result info" style="display: none;"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>👥 Gestion des Utilisateurs</h2>
+        <button class="test-button" onclick="getUsers()">📋 Récupérer tous les utilisateurs</button>
+        <button class="test-button" onclick="getUsersFromAdmin()">📋 Récupérer via /api/admin/users</button>
+        <button class="test-button" onclick="createTestUser()">➕ Créer un utilisateur test</button>
+        
+        <div id="usersResult" class="result info" style="display: none;"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>✏️ Modification d'Utilisateur</h2>
+        <input type="text" id="userId" placeholder="ID utilisateur" style="padding: 8px; margin: 5px;">
+        <button class="test-button" onclick="getUser()">👤 Récupérer un utilisateur</button>
+        <button class="test-button" onclick="updateUser()">✏️ Modifier un utilisateur</button>
+        
+        <div id="userResult" class="result info" style="display: none;"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>🗑️ Suppression d'Utilisateur</h2>
+        <input type="text" id="deleteUserId" placeholder="ID utilisateur à supprimer" style="padding: 8px; margin: 5px;">
+        <button class="test-button error" onclick="deleteUser()">🗑️ Supprimer un utilisateur</button>
+        
+        <div id="deleteResult" class="result info" style="display: none;"></div>
+    </div>
+
+    <script>
+        let token = localStorage.getItem('token');
+        let currentUser = null;
+
+        function updateAuthStatus() {
+            const statusDiv = document.getElementById('authStatus');
+            if (token) {
+                statusDiv.className = 'status connected';
+                statusDiv.textContent = `Connecté - Token: ${token.substring(0, 20)}...`;
+            } else {
+                statusDiv.className = 'status disconnected';
+                statusDiv.textContent = 'Non connecté';
+            }
+        }
+
+        function showResult(elementId, data, type = 'info') {
+            const element = document.getElementById(elementId);
+            element.style.display = 'block';
+            element.className = `result ${type}`;
+            element.textContent = typeof data === 'string' ? data : JSON.stringify(data, null, 2);
+        }
+
+        async function login() {
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+
+            try {
+                const response = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ email, password })
+                });
+
+                const data = await response.json();
+                
+                if (response.ok) {
+                    token = data.token;
+                    currentUser = data.user;
+                    localStorage.setItem('token', token);
+                    showResult('authResult', data, 'success');
+                } else {
+                    showResult('authResult', data, 'error');
+                }
+            } catch (error) {
+                showResult('authResult', `Erreur: ${error.message}`, 'error');
+            }
+            
+            updateAuthStatus();
+        }
+
+        function logout() {
+            token = null;
+            currentUser = null;
+            localStorage.removeItem('token');
+            showResult('authResult', 'Déconnecté', 'info');
+            updateAuthStatus();
+        }
+
+        async function getUsers() {
+            if (!token) {
+                showResult('usersResult', 'Vous devez être connecté', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/users', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                const data = await response.json();
+                
+                if (response.ok) {
+                    showResult('usersResult', `✅ ${data.users.length} utilisateurs trouvés\n\n${JSON.stringify(data, null, 2)}`, 'success');
+                } else {
+                    showResult('usersResult', `❌ Erreur ${response.status}: ${JSON.stringify(data, null, 2)}`, 'error');
+                }
+            } catch (error) {
+                showResult('usersResult', `❌ Erreur réseau: ${error.message}`, 'error');
+            }
+        }
+
+        async function getUsersFromAdmin() {
+            if (!token) {
+                showResult('usersResult', 'Vous devez être connecté', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/admin/users', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                const data = await response.json();
+                
+                if (response.ok) {
+                    showResult('usersResult', `✅ ${data.users.length} utilisateurs trouvés via admin\n\n${JSON.stringify(data, null, 2)}`, 'success');
+                } else {
+                    showResult('usersResult', `❌ Erreur ${response.status}: ${JSON.stringify(data, null, 2)}`, 'error');
+                }
+            } catch (error) {
+                showResult('usersResult', `❌ Erreur réseau: ${error.message}`, 'error');
+            }
+        }
+
+        async function createTestUser() {
+            if (!token) {
+                showResult('usersResult', 'Vous devez être connecté', 'error');
+                return;
+            }
+
+            const testUser = {
+                firstName: 'Test',
+                lastName: 'User',
+                email: `test${Date.now()}@example.com`,
+                password: 'test123',
+                phone: '+224123456789',
+                address: {
+                    street: 'Rue Test',
+                    city: 'Labé',
+                    country: 'Guinée'
+                },
+                role: 'citizen'
+            };
+
+            try {
+                const response = await fetch('/api/auth/register', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(testUser)
+                });
+
+                const data = await response.json();
+                
+                if (response.ok) {
+                    showResult('usersResult', `✅ Utilisateur créé: ${JSON.stringify(data, null, 2)}`, 'success');
+                } else {
+                    showResult('usersResult', `❌ Erreur ${response.status}: ${JSON.stringify(data, null, 2)}`, 'error');
+                }
+            } catch (error) {
+                showResult('usersResult', `❌ Erreur réseau: ${error.message}`, 'error');
+            }
+        }
+
+        async function getUser() {
+            const userId = document.getElementById('userId').value;
+            if (!userId) {
+                showResult('userResult', 'Veuillez entrer un ID utilisateur', 'error');
+                return;
+            }
+
+            if (!token) {
+                showResult('userResult', 'Vous devez être connecté', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/users/${userId}`, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                const data = await response.json();
+                
+                if (response.ok) {
+                    showResult('userResult', `✅ Utilisateur trouvé: ${JSON.stringify(data, null, 2)}`, 'success');
+                } else {
+                    showResult('userResult', `❌ Erreur ${response.status}: ${JSON.stringify(data, null, 2)}`, 'error');
+                }
+            } catch (error) {
+                showResult('userResult', `❌ Erreur réseau: ${error.message}`, 'error');
+            }
+        }
+
+        async function updateUser() {
+            const userId = document.getElementById('userId').value;
+            if (!userId) {
+                showResult('userResult', 'Veuillez entrer un ID utilisateur', 'error');
+                return;
+            }
+
+            if (!token) {
+                showResult('userResult', 'Vous devez être connecté', 'error');
+                return;
+            }
+
+            const updateData = {
+                firstName: 'Updated',
+                lastName: 'User',
+                phone: '+224987654321',
+                role: 'citizen'
+            };
+
+            try {
+                const response = await fetch(`/api/users/${userId}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(updateData)
+                });
+
+                const data = await response.json();
+                
+                if (response.ok) {
+                    showResult('userResult', `✅ Utilisateur modifié: ${JSON.stringify(data, null, 2)}`, 'success');
+                } else {
+                    showResult('userResult', `❌ Erreur ${response.status}: ${JSON.stringify(data, null, 2)}`, 'error');
+                }
+            } catch (error) {
+                showResult('userResult', `❌ Erreur réseau: ${error.message}`, 'error');
+            }
+        }
+
+        async function deleteUser() {
+            const userId = document.getElementById('deleteUserId').value;
+            if (!userId) {
+                showResult('deleteResult', 'Veuillez entrer un ID utilisateur', 'error');
+                return;
+            }
+
+            if (!token) {
+                showResult('deleteResult', 'Vous devez être connecté', 'error');
+                return;
+            }
+
+            if (!confirm(`Êtes-vous sûr de vouloir supprimer l'utilisateur ${userId} ?`)) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/users/${userId}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                const data = await response.json();
+                
+                if (response.ok) {
+                    showResult('deleteResult', `✅ Utilisateur supprimé: ${JSON.stringify(data, null, 2)}`, 'success');
+                } else {
+                    showResult('deleteResult', `❌ Erreur ${response.status}: ${JSON.stringify(data, null, 2)}`, 'error');
+                }
+            } catch (error) {
+                showResult('deleteResult', `❌ Erreur réseau: ${error.message}`, 'error');
+            }
+        }
+
+        // Initialiser l'état d'authentification
+        updateAuthStatus();
+    </script>
+</body>
+</html>
